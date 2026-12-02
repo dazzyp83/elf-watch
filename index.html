@@ -87,6 +87,23 @@ button{cursor:pointer}
 #cal b{background:#1c8c8c;color:#fff;font-size:1.05cqh;padding:.2cqh 0;letter-spacing:.05em}
 #cal strong{flex:1;display:grid;place-items:center;font-size:2.6cqh}
 #cal small{font-size:.95cqh;padding-bottom:.25cqh}
+/* help button and lore */
+#help{position:absolute;right:4.2%;bottom:7.5%;width:9cqh;height:9cqh;border-radius:50%;border:.45cqh solid #f2b705;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c92a2a 55%,#8a1414);color:#fff;font:700 6cqh/1 "Patrick Hand","Comic Sans MS",cursive;box-shadow:0 0 2.5cqh rgba(255,200,80,.6),0 .6cqh 0 rgba(0,0,0,.3);cursor:pointer;z-index:9;padding:0;animation:hglow 2.2s ease-in-out infinite alternate}
+#help:hover{animation:hglow 2.2s ease-in-out infinite alternate,wig .5s}
+#help:focus-visible{outline:3px solid #1c7ed6;outline-offset:4px}
+#help .q{position:relative;z-index:2;text-shadow:0 .3cqh 0 rgba(0,0,0,.35)}
+#help .wire{position:absolute;inset:-2.2cqh;border-radius:50%;border:.35cqh solid #1d4d2b;pointer-events:none}
+#help .bulb{position:absolute;left:50%;top:50%;width:1.5cqh;height:2.1cqh;margin:-1.05cqh 0 0 -.75cqh;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 1.4cqh .3cqh var(--c);transform:rotate(var(--a)) translateY(-7cqh);animation:twk 1.4s ease-in-out infinite alternate;animation-delay:var(--d);pointer-events:none}
+#help .bulb::before{content:"";position:absolute;left:30%;top:-.6cqh;width:40%;height:.7cqh;background:#2b2230;border-radius:.2cqh}
+@keyframes twk{from{opacity:.35;filter:brightness(.7);box-shadow:0 0 .3cqh var(--c)}to{opacity:1;filter:brightness(1.25)}}
+@keyframes hglow{to{box-shadow:0 0 4cqh rgba(255,210,100,.9),0 .6cqh 0 rgba(0,0,0,.3)}}
+@keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#lore{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,86%);max-height:88%;padding-top:0;background:#fffaf0;border:4px solid #c92a2a;box-shadow:inset 0 0 0 7px #fffaf0,inset 0 0 0 10px #2f9e44,0 8px 0 rgba(0,0,0,.25);font-size:18px;line-height:1.4}
+#lore h2{position:sticky;top:0;z-index:2;background:#fffaf0;margin:0 -18px 6px;padding:14px 30px 8px;color:#c92a2a;font-size:30px}
+#lore h2 button{background:#c92a2a;color:#fff;font-size:19px;padding:4px 18px}
+#lore h3{margin:14px 0 2px;color:#1f5f3a;font-size:22px;font-weight:400}
+#lore p{margin:4px 12px 8px}
+#lore .sig{text-align:right;font-style:italic;color:#7a5a2a}
 /* banner */
 #banner{position:absolute;left:50%;top:13%;transform:translate(-50%,-30cqh);background:#fff;border:.4cqh solid var(--ink);border-radius:2cqh;padding:1cqh 3cqh;font-size:3.6cqh;text-align:center;box-shadow:0 .8cqh 0 rgba(0,0,0,.2);transition:transform .6s cubic-bezier(.3,1.5,.5,1);z-index:5;max-width:70%}
 #banner.on{transform:translate(-50%,0)}
@@ -272,6 +289,21 @@ button{cursor:pointer}
     </details>
   </div>
 
+  <button id="help" aria-label="About the elves"><span class="wire"></span><span class="q">?</span></button>
+  <div class="panel" id="lore" hidden>
+    <h2>The secret of the classroom elves <button data-close="lore">Close</button></h2>
+    <p>Every December, Santa sends one hundred little helpers from the North Pole workshop to look for the calmest, kindest classrooms in the land. When they find one, they sneak inside and hide in the nooks and crannies: behind the bookshelf, inside stockings, under desks, even in the bin!</p>
+    <h3>Why the elves love quiet</h3>
+    <p>Elves have very long, very pointy ears. They can hear a pencil being sharpened three classrooms away, so a loud noise makes them jump out of their stripy socks. If the noise bar on the whiteboard goes past the line for too long, every elf scurries back into hiding.</p>
+    <h3>How to bring them out</h3>
+    <p>Keep the noise bar below the line and the elves start to feel safe. <span id="loreInt"></span> The longer your quiet streak lasts, the braver they get, and more elves come out to play at the same time.</p>
+    <h3>The Elf Register</h3>
+    <p>Every time a brand-new elf visits for the very first time, they sign the Elf Register by leaving their own trading card. Each card shows the elf's name, their job in Santa's workshop, their special moves and their Cheekiness, Sneakiness, Sparkle and Kindness. Elves you haven't met yet are a mystery card with a question mark. Can your class fill the whole register with all 100 elves before Christmas?</p>
+    <h3>Rare elves</h3>
+    <p><b>Special elves</b> are made of shimmering frost and only visit classes that can welcome 5 elves in a row without getting too loud. Their cards are shiny!</p>
+    <p><b>Santa's own elves</b> wear little red Santa suits and big black boots. They only appear for a class that welcomes 10 elves in a row, and they report back to Santa himself. Their cards are trimmed with gold.</p>
+    <p class="sig">Signed, Head Elf of the Department of Peace and Quiet</p>
+  </div>
   <div class="panel" id="book" hidden>
     <h2><span>The elf register <small id="bookCount" style="font-size:18px"></small></span><button data-close="book">Close</button></h2>
     <div id="grid"></div>
@@ -889,6 +921,19 @@ $('sPr').oninput = () => $('vPr').textContent = $('sPr').value; $('vPr').textCon
 $('bSettings').onclick = () => $('settings').hidden = !$('settings').hidden;
 $('bEdit').onclick = () => setEdit(!editing);
 $('bEditDone').onclick = () => setEdit(false);
+{
+  const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'];
+  $('help').insertAdjacentHTML('beforeend', Array.from({length: 14}, (_, i) => `<span class="bulb" style="--a:${i * 360 / 14}deg;--c:${cols[i % cols.length]};--d:${(i % 3) * .45}s"></span>`).join(''));
+}
+const openLore = () => {
+  if (!$('lore').hidden) return closeLore();
+  const m = Math.round(set.int / 60), s = set.int;
+  $('loreInt').textContent = `After ${s < 60 ? s + ' seconds' : m === 1 ? 'one minute' : m + ' minutes'} of calm, a new elf will peek out to say hello.`;
+  $('lore').hidden = false; sfx.open();
+};
+const closeLore = () => { if ($('lore').hidden) return; $('lore').hidden = true; sfx.close(); };
+$('help').onclick = openLore;
+stage.addEventListener('pointerdown', ev => { if (!$('lore').hidden && !ev.target.closest('#lore, #help')) closeLore(); });
 const openBook = () => { if (!$('book').hidden) return closeBook(); renderBook(); $('book').hidden = false; sfx.open(); };
 stage.addEventListener('pointerdown', ev => {
   if ($('book').hidden || !$('zoom').hidden) return;
@@ -898,7 +943,7 @@ stage.addEventListener('pointerdown', ev => {
 const closeBook = () => { if ($('book').hidden) return; closeCard(); $('book').hidden = true; sfx.close(); };
 $('bBook').onclick = openBook;
 $('bFull').onclick = () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); };
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.dataset.close === 'book' ? closeBook() : $(b.dataset.close).hidden = true);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.dataset.close === 'book' ? closeBook() : b.dataset.close === 'lore' ? closeLore() : $(b.dataset.close).hidden = true);
 $('bNow').onclick = () => { if (!listening && !practice) $('bPractice').click(); arrive(); };
 $('bReset').onclick = () => {
   const b = $('bReset');
@@ -908,7 +953,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 let idleT = 0;
