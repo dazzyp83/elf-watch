@@ -107,12 +107,21 @@ button{cursor:pointer}
 .panel button{min-height:36px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:2px 12px;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .panel button.on{background:#d3f9d8}
 .panel :focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
-.pillW{position:absolute;top:5.8%;z-index:11}#startW{left:3%}#regW{right:3%}#setW{right:3%;top:auto;bottom:6.5%}
+.pillW{position:absolute;top:5.8%;z-index:11}#startW{left:3%}#regW{right:3%}#setW{right:3.4%;top:auto;bottom:7%}
 .calx{border-top:2px solid #eadfca;margin:14px -18px 0;padding:12px 18px 2px}
 #bStart,#bBook,#bSettings{position:relative;height:6cqh;padding:0 2.6cqh;border-radius:999px;border:.45cqh solid #f2b705;background:radial-gradient(ellipse at 35% 25%,#7be495,#2f9e44 55%,#1b6b2c);color:#fff;font:700 2.9cqh/1 "Patrick Hand","Comic Sans MS",cursive;white-space:nowrap;cursor:pointer;text-shadow:0 .3cqh 0 rgba(0,0,0,.35);box-shadow:0 0 2.5cqh rgba(120,255,150,.55),0 .6cqh 0 rgba(0,0,0,.3);animation:sglow 1.6s ease-in-out infinite alternate}
 #bStart.go{background:radial-gradient(ellipse at 35% 25%,#ff6b6b,#c92a2a 55%,#8a1414);box-shadow:0 0 2.5cqh rgba(255,200,80,.6),0 .6cqh 0 rgba(0,0,0,.3);animation:hglow 2.2s ease-in-out infinite alternate}
 #bBook{background:radial-gradient(ellipse at 35% 25%,#5fb8ff,#1c5fa8 55%,#123d6e);animation:bglow 2.4s ease-in-out infinite alternate}
-#bSettings{background:radial-gradient(ellipse at 35% 25%,#c88bff,#7b2cbf 55%,#4a1a75);animation:bglow 2.6s ease-in-out infinite alternate}
+#bSettings{width:8.5cqh;height:8.5cqh;padding:0;display:grid;place-items:center;border-radius:50%;background:radial-gradient(ellipse at 35% 25%,#c88bff,#7b2cbf 55%,#4a1a75);animation:bglow 2.6s ease-in-out infinite alternate}
+#bSettings svg{width:5.6cqh;height:5.6cqh;filter:drop-shadow(0 .3cqh 0 rgba(0,0,0,.35));transition:transform .6s}#bSettings:hover svg{transform:rotate(60deg)}
+#setW .wire{border-radius:50%}#setW.hint #bSettings{animation:cogp 1s ease-in-out infinite alternate}
+@keyframes cogp{to{transform:scale(1.12);box-shadow:0 0 5cqh rgba(255,225,120,1),0 .5cqh 0 rgba(0,0,0,.3)}}
+#welcome{position:absolute;z-index:19;right:2.5%;bottom:19.8%;width:min(46cqh,40%);background:#fffdf7;border:.45cqh solid #f2b705;border-radius:2.2cqh;padding:2cqh 2.6cqh;box-shadow:0 0 4cqh rgba(255,215,100,.6),0 .8cqh 0 rgba(0,0,0,.3);font-size:2.4cqh;line-height:1.3;animation:wpop .5s cubic-bezier(.3,1.6,.5,1)}
+#welcome[hidden]{display:none}#welcome h3{margin:0 0 1cqh;font-size:3.4cqh;font-weight:400;color:#7b2cbf}#welcome ul{margin:1cqh 0;padding-left:3cqh}#welcome li{margin:.5cqh 0}#welcome p{margin:.6cqh 0}
+#welcome::after{content:"";position:absolute;right:4.2cqh;bottom:-2.6cqh;border:1.4cqh solid transparent;border-top:1.4cqh solid #f2b705;border-bottom:0;border-width:2.2cqh 1.6cqh 0}
+#welcome .row{display:flex;gap:1.2cqh;justify-content:flex-end;margin-top:1.4cqh}#welcome button{font:inherit;font-size:2.4cqh;min-height:36px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:.4cqh 1.6cqh;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}#welcome button.go{background:#7b2cbf;color:#fff;border-color:#4a1a75}
+#welcome button:focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
+@keyframes wpop{from{transform:scale(.6) translateY(4cqh);opacity:0}}
 @keyframes bglow{from{box-shadow:0 0 1.5cqh rgba(255,215,100,.5),0 .5cqh 0 rgba(0,0,0,.3)}to{box-shadow:0 0 3.5cqh rgba(255,225,120,.9),0 .5cqh 0 rgba(0,0,0,.3)}}
 #bStart:hover,#bBook:hover,#bSettings:hover{filter:brightness(1.08)}#bStart:active,#bBook:active,#bSettings:active{transform:translateY(.3cqh)}
 #bStart:focus-visible,#bBook:focus-visible,#bSettings:focus-visible{outline:3px solid #1c7ed6;outline-offset:6px}
@@ -326,7 +335,13 @@ button{cursor:pointer}
     </details>
   </div>
 
-  <div id="setW" class="pillW"><span class="wire"></span><button id="bSettings">Calibration</button></div>
+  <div id="setW" class="pillW"><span class="wire"></span><button id="bSettings" aria-label="Calibration (settings)" title="Calibration"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.6a8 8 0 0 1 2 .8l2.2-1.5 2.4 2.4-1.5 2.2a8 8 0 0 1 .8 2l2.6.5v3.4l-2.6.5a8 8 0 0 1-.8 2l1.5 2.2-2.4 2.4-2.2-1.5a8 8 0 0 1-2 .8l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-2-.8l-2.2 1.5-2.4-2.4 1.5-2.2a8 8 0 0 1-.8-2l-2.6-.5v-3.4l2.6-.5a8 8 0 0 1 .8-2L3.2 5.8l2.4-2.4 2.2 1.5a8 8 0 0 1 2-.8zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
+  <div id="welcome" role="dialog" aria-labelledby="wTitle" hidden>
+    <h3 id="wTitle">Welcome to the Elf Noiseometer!</h3>
+    <p>Before the elves arrive, tap the <b>cog</b> in the corner to set up your classroom:</p>
+    <ul><li><b>Sound:</b> choose how loud is too loud.</li><li><b>Classroom:</b> add your class name, and your town for the weather.</li><li><b>Backup:</b> pick a backup folder so your elf collection is safe if the browser is ever cleared.</li></ul>
+    <div class="row"><button id="wLater">Maybe later</button><button class="go" id="wGo">Set up now</button></div>
+  </div>
   <div class="panel" id="lore" hidden>
     <h2>The secret of the classroom elves <button data-close="lore">Close</button></h2>
     <p>Every December, Santa sends one hundred little helpers from the North Pole workshop to look for the calmest, kindest classrooms in the land. When they find one, they sneak inside and hide in the nooks and crannies: behind the bookshelf, inside stockings, under desks, even in the bin!</p>
@@ -956,7 +971,7 @@ $('bPractice').onclick = () => {
   practice = true; $('practice').hidden = false; $('bPractice').classList.add('on');
 };
 $('sPr').oninput = () => $('vPr').textContent = $('sPr').value; $('vPr').textContent = $('sPr').value;
-$('bSettings').onclick = () => { const S = $('settings'); S.hidden = !S.hidden; if (!S.hidden) { showTab('sound'); S.scrollTop = 0; } };
+$('bSettings').onclick = () => { if (!$('welcome').hidden) welcomeDone(); const S = $('settings'); S.hidden = !S.hidden; if (!S.hidden) { showTab('sound'); S.scrollTop = 0; } };
 $('bEdit').onclick = () => { $('settings').hidden = true; setEdit(!editing); };
 $('bEditDone').onclick = () => setEdit(false);
 {
@@ -966,8 +981,14 @@ $('bEditDone').onclick = () => setEdit(false);
   for (let i = 0; i <= 4; i++) add(`calc(${hh}cqh + (100% - ${2 * hh}cqh) * ${i / 4})`, `calc(100% + ${off}cqh)`, 90);
   for (const a of [135, 180, 225]) add(`${(hh + R * Math.cos(a * Math.PI / 180)).toFixed(2)}cqh`, `${(hh + R * Math.sin(a * Math.PI / 180)).toFixed(2)}cqh`, a);
   for (const a of [-45, 0, 45]) add(`calc(100% - ${hh}cqh + ${(R * Math.cos(a * Math.PI / 180)).toFixed(2)}cqh)`, `${(hh + R * Math.sin(a * Math.PI / 180)).toFixed(2)}cqh`, a);
-  for (const id of ['startW', 'regW', 'setW']) $(id).insertAdjacentHTML('beforeend', B.map(([l, t, th], i) => `<span class="bulb" style="left:${l};top:${t};--r:${th - 90}deg;--c:${cols[(i + (id === 'regW' ? 2 : id === 'setW' ? 4 : 0)) % cols.length]};--d:${(i % 3) * .45}s"></span>`).join(''));
+  for (const id of ['startW', 'regW']) $(id).insertAdjacentHTML('beforeend', B.map(([l, t, th], i) => `<span class="bulb" style="left:${l};top:${t};--r:${th - 90}deg;--c:${cols[(i + (id === 'regW' ? 2 : 0)) % cols.length]};--d:${(i % 3) * .45}s"></span>`).join(''));
 }
+{ const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'], n = 12;
+  $('setW').insertAdjacentHTML('beforeend', Array.from({length: n}, (_, i) => { const a = i / n * 360, r = a * Math.PI / 180; return `<span class="bulb" style="left:calc(50% + ${(5.65 * Math.cos(r)).toFixed(2)}cqh);top:calc(50% + ${(5.65 * Math.sin(r)).toFixed(2)}cqh);--r:${a - 90}deg;--c:${cols[(i + 4) % cols.length]};--d:${(i % 3) * .45}s"></span>`; }).join('')); }
+const welcomeDone = () => { $('welcome').hidden = true; $('setW').classList.remove('hint'); try { localStorage.setItem('elfmeter.welcomed', '1'); } catch(e) {} };
+if (!localStorage.getItem('elfmeter.welcomed')) { $('welcome').hidden = false; $('setW').classList.add('hint'); }
+$('wLater').onclick = welcomeDone;
+$('wGo').onclick = () => { welcomeDone(); $('bSettings').click(); };
 const openLore = () => {
   if (!$('lore').hidden) return closeLore();
   const m = Math.round(set.int / 60), s = set.int;
