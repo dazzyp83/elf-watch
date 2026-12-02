@@ -10,3 +10,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 ## Using it
 
 Open `index.html` in a browser (Chrome or Edge work well) and allow microphone access when asked. It runs entirely in the browser; no audio is recorded or sent anywhere.
+
+## Fitting the hiding spots
+
+Press **Edit hiding spots**. Drag a spot's red dot to move it. For a closer fit, click inside the selected spot's box or on its blue outline to add a point, then drag the white points around corners. The elf can only be seen inside the blue shape. Double-click a point to remove it, or press **Reset shape** to go back to a straight edge.
