@@ -123,10 +123,17 @@ button{cursor:pointer}
 .tc.secret{--f:linear-gradient(135deg,#8a0b1c,#d4202f 40%,#a50f20 60%,#e0303d);--p:#fff3e0;--s:#ffd6d6}
 .tc.secret .tc-pic{border-color:#f2b705;background:radial-gradient(circle at 50% 35%,#fff7cf 0,#ffd27a 75%)}
 .tc.frost .tc-pic{border-color:#9fdcf5}
-.tc.frost .tc-f::after,.tc.secret .tc-f::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-size:300% 300%;animation:holo 4s linear infinite}
-.tc.frost .tc-f::after{background-image:linear-gradient(115deg,transparent 20%,rgba(255,120,200,.55) 30%,rgba(120,220,255,.6) 38%,rgba(160,255,170,.55) 46%,rgba(255,240,120,.55) 54%,transparent 64%);opacity:.45}
-.tc.secret .tc-f::after{background-image:linear-gradient(115deg,transparent 30%,rgba(255,230,140,.8) 45%,rgba(255,255,255,.9) 50%,rgba(255,215,90,.8) 55%,transparent 70%);opacity:.4}
-@keyframes holo{from{background-position:100% 100%}to{background-position:0 0}}
+.tc.frost .tc-f,.tc.secret .tc-f{background-size:250% 250%;animation:holo 5s linear infinite alternate}
+.tc.frost .tc-f::before,.tc.frost .tc-f::after,.tc.secret .tc-f::before,.tc.secret .tc-f::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1}
+.tc.frost .tc-f::before{background:repeating-linear-gradient(115deg,rgba(255,60,170,.5) 0,rgba(255,170,60,.45) 4%,rgba(255,245,90,.45) 8%,rgba(90,255,150,.45) 12%,rgba(60,200,255,.5) 16%,rgba(150,90,255,.5) 20%,rgba(255,60,170,.5) 24%);background-size:300% 300%;opacity:.42;animation:holo 3.5s linear infinite;mix-blend-mode:hard-light}
+.tc.frost .tc-f::after{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 48%,rgba(200,245,255,.7) 52%,transparent 62%) 0 0/300% 300% no-repeat,radial-gradient(circle,#fff 0 .5cqw,transparent .8cqw) 0 0/9cqw 9cqw,radial-gradient(circle,#dff8ff 0 .4cqw,transparent .7cqw) 4.5cqw 4.5cqw/11cqw 11cqw;animation:glare 2.4s ease-in-out infinite,glit 1.1s steps(2) infinite}
+.tc.secret .tc-f::before{background:repeating-linear-gradient(115deg,rgba(255,215,90,.0) 0,rgba(255,215,90,.55) 6%,rgba(255,250,210,.7) 9%,rgba(255,190,40,.5) 12%,rgba(255,215,90,0) 18%);background-size:300% 300%;opacity:.4;animation:holo 4s linear infinite}
+.tc.secret .tc-f::after{background:linear-gradient(115deg,transparent 38%,rgba(255,250,220,.95) 48%,rgba(255,215,90,.7) 52%,transparent 62%) 0 0/300% 300% no-repeat,radial-gradient(circle,#fff6bf 0 .5cqw,transparent .8cqw) 0 0/10cqw 10cqw;animation:glare 3s ease-in-out infinite,glit 1.3s steps(2) infinite}
+@keyframes holo{from{background-position:0 0}to{background-position:100% 100%}}
+@keyframes glare{0%{background-position:120% 120%,0 0,4.5cqw 4.5cqw}60%,100%{background-position:-20% -20%,0 0,4.5cqw 4.5cqw}}
+@keyframes glit{50%{opacity:.75}}
+#zoom .tc.frost .tc-f::before,#zoom .tc.secret .tc-f::before{animation:none;background-position:var(--mx,50%) var(--my,50%);transition:background-position .1s}
+.tc.frost .tc-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,120,220,.35),rgba(120,230,255,.35),rgba(170,255,170,.3),rgba(255,240,140,.35));background-size:300% 300%;animation:holo 2.5s linear infinite alternate;mix-blend-mode:soft-light}
 .tc .glint{position:absolute;color:#fff;font-size:8cqw;text-shadow:0 0 2cqw #8fe3ff;animation:tw 1.8s ease-in-out infinite;pointer-events:none;z-index:2}
 .tc.back .tc-f{background:repeating-linear-gradient(45deg,#b02020 0 6cqw,#c92a2a 6cqw 12cqw)}
 .tc.back .tc-in{background:transparent;align-items:center;justify-content:center;border:1.5cqw solid #1f7a4c;color:#fff}
@@ -199,7 +206,7 @@ button{cursor:pointer}
         <option value="drop">Elves hide and one elf's worth of progress is lost</option>
         <option value="pause">Elves hide, the streak just pauses</option>
       </select></label>
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (a chime when an elf arrives, a scurry when they run away)</label>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (elves arriving and running away, the elf register and its cards)</label>
     <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
     <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
   </div>
@@ -498,6 +505,51 @@ function runAway(){
     o.connect(g).connect(out); o.start(s); o.stop(s + .04);
   }
 }
+function ac(){
+  if (!set.sound) return null;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e) { return null; }
+  return actx;
+}
+let noiseBuf = null;
+function noise(a, t, dur, f1, f2, vol, type = 'bandpass', q = 1){
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noiseBuf; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.03, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+}
+function tone(a, t, f, dur, vol, type = 'sine', f2){
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+function icy(a, t){
+  tone(a, t, 2400, .5, .03, 'sine', 5200);
+  for (let i = 0; i < 12; i++) { const s = t + .05 + i * .045 + Math.random() * .02; tone(a, s, 2600 + Math.random() * 3200, .35, .045); tone(a, s, (2600 + Math.random() * 3200) * 1.5, .2, .015); }
+  noise(a, t, .7, 9000, 4000, .05, 'highpass', .7);
+}
+function jingle(a, t){
+  for (let i = 0; i < 9; i++) {
+    const s = t + i * .07 + Math.random() * .03, f = 1900 + Math.random() * 700;
+    tone(a, s, f, .35, .05, 'triangle'); tone(a, s, f * 2.76, .22, .025); tone(a, s, f * 5.4, .12, .012);
+    noise(a, s, .06, 8000, 7000, .05, 'highpass', .7);
+  }
+}
+const sfx = {
+  open(){ const a = ac(); if (!a) return; const t = a.currentTime;
+    noise(a, t, .35, 400, 2600, .12, 'bandpass', .8); tone(a, t + .2, 784, .4, .05); tone(a, t + .3, 1175, .5, .05); },
+  close(){ const a = ac(); if (!a) return; const t = a.currentTime;
+    noise(a, t, .3, 2600, 350, .12, 'bandpass', .8); tone(a, t + .22, 140, .12, .12); },
+  pick(tier){ const a = ac(); if (!a) return; const t = a.currentTime;
+    for (let i = 0; i < 4; i++) noise(a, t + i * .055, .05, 3200, 2200, .16, 'bandpass', .9);
+    noise(a, t + .24, .08, 1800, 900, .12, 'bandpass', 1);
+    if (tier === 'frost') icy(a, t + .3); if (tier === 'secret') jingle(a, t + .3); },
+  put(tier){ const a = ac(); if (!a) return; const t = a.currentTime;
+    noise(a, t, .12, 1200, 4000, .14, 'bandpass', .8); noise(a, t + .1, .05, 2500, 1500, .12, 'bandpass', 1); tone(a, t + .12, 170, .08, .1);
+    if (tier === 'frost') icy(a, t + .05); if (tier === 'secret') jingle(a, t + .05); }
+};
 function chime(tier){
   if (!set.sound || !actx) return;
   const notes = tier === 'secret' ? [784,988,1175,1568,1976] : tier === 'frost' ? [1319,1568,1976,2637] : [1047,1319,1568];
@@ -613,15 +665,17 @@ function renderBook(){
     : `<div class="tc back"><div class="tc-f"><div class="tc-in"><div class="q">?</div><small>${e.tier === 'frost' ? '◆ Special elf' : e.tier === 'secret' ? "★ Santa's own elf" : 'Not found yet'}<br>No. ${String(e.id + 1).padStart(3, '0')}</small></div></div></div>`).join('');
 }
 function openCard(id){
-  $('zoomCard').innerHTML = cardHTML(ELVES[id], true); $('zoom').hidden = false;
+  $('zoomCard').innerHTML = cardHTML(ELVES[id], true); $('zoom').hidden = false; sfx.pick(ELVES[id].tier);
   const c = $('zoomCard').firstElementChild; c.tabIndex = -1; $('zoomX').focus();
 }
 $('grid').addEventListener('click', ev => { const c = ev.target.closest('.tc[data-id]'); if (c) openCard(+c.dataset.id); });
-$('zoom').addEventListener('click', ev => { if (!ev.target.closest('.tc') || ev.target.id === 'zoomX') $('zoom').hidden = true; });
+function closeCard(){ if ($('zoom').hidden) return; $('zoom').hidden = true; const c = $('zoomCard').firstElementChild; sfx.put(c ? ELVES[c.dataset.id].tier : 'common'); }
+$('zoom').addEventListener('click', ev => { if (!ev.target.closest('.tc') || ev.target.id === 'zoomX') closeCard(); });
 $('zoom').addEventListener('pointermove', ev => {
   const c = $('zoomCard').firstElementChild; if (!c) return;
   const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
   c.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg');
+  c.style.setProperty('--mx', (50 + x * 140).toFixed(1) + '%'); c.style.setProperty('--my', (50 + y * 140).toFixed(1) + '%');
 });
 
 /* ---------- main loop ---------- */
@@ -737,10 +791,11 @@ $('sPr').oninput = () => $('vPr').textContent = $('sPr').value; $('vPr').textCon
 $('bSettings').onclick = () => $('settings').hidden = !$('settings').hidden;
 $('bEdit').onclick = () => setEdit(!editing);
 $('bEditDone').onclick = () => setEdit(false);
-const openBook = () => { renderBook(); $('book').hidden = false; };
+const openBook = () => { if (!$('book').hidden) return closeBook(); renderBook(); $('book').hidden = false; sfx.open(); };
+const closeBook = () => { if ($('book').hidden) return; closeCard(); $('book').hidden = true; sfx.close(); };
 $('bBook').onclick = openBook;
 $('bFull').onclick = () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); };
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).hidden = true);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.dataset.close === 'book' ? closeBook() : $(b.dataset.close).hidden = true);
 $('bNow').onclick = () => { if (!listening && !practice) $('bPractice').click(); arrive(); };
 $('bReset').onclick = () => {
   const b = $('bReset');
@@ -750,7 +805,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { if (!$('zoom').hidden) { $('zoom').hidden = true; return; } for (const p of ['settings','practice','book']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 let idleT = 0;
