@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="version" content="1.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elf Watch</title>
+<title>Elf Watch · mrdp.co.uk</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 50 Q20 14 44 8 Q38 20 46 34 L54 50 Z' fill='%23d62828'/%3E%3Cpath d='M44 8 Q56 12 58 26' fill='none' stroke='%23d62828' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='58' cy='28' r='6' fill='%23fff' stroke='%23ccc'/%3E%3Crect x='6' y='46' width='52' height='12' rx='6' fill='%23fff' stroke='%23ccc'/%3E%3Ccircle cx='32' cy='52' r='3' fill='%23f2b705'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
@@ -103,7 +104,8 @@ button{cursor:pointer}
 #lore h2 button{background:#8a1c1c;border-color:#4a1010;color:#fff;font-size:19px;padding:4px 18px}
 #lore h3{margin:14px 0 2px;color:#1f5f3a;font-size:22px;font-weight:400}
 #lore p{margin:4px 12px 8px}
-#lore .sig{text-align:right;font-style:italic;color:#7a5a2a;padding-bottom:2cqh}
+#lore .sig{text-align:right;font-style:italic;color:#7a5a2a}
+#lore .maker{text-align:right;font-size:13px;color:#a08560;letter-spacing:.04em;margin:0 12px;padding-bottom:2cqh}
 #book .bkBtns{display:flex;gap:10px}#book .bkBtns{align-items:center}
 #book h2 #bLore{position:relative;min-height:44px;padding:4px 22px;border-radius:999px;border:3px solid #f2b705;color:#fff;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.35);background:linear-gradient(115deg,#b3261e,#d9480f,#e8a33d,#2f7d4a,#7a2e5a,#b3261e);background-size:500% 100%;animation:cosy 9s linear infinite,cglow 1.8s ease-in-out infinite alternate}
 #book h2 #bLore:hover{filter:brightness(1.1);transform:translateY(-1px)}#book h2 #bLore:active{transform:translateY(2px)}
@@ -211,6 +213,7 @@ button{cursor:pointer}
 .tc.back .tc-in{background:transparent;align-items:center;justify-content:center;border:1.5cqw solid #1f7a4c;color:#fff}
 .tc.back .q{width:40cqw;height:40cqw;border-radius:50%;background:#fff;color:#c92a2a;display:grid;place-items:center;font-size:24cqw;border:2cqw solid #1f7a4c}
 .tc.back small{font-size:6cqw;text-align:center}
+.tc.back .mono{position:absolute;z-index:2;right:5.5cqw;bottom:5cqw;font:700 5.5cqw/1 "Patrick Hand",cursive;letter-spacing:.06em;color:#fff;opacity:.85;border:.6cqw solid currentColor;border-radius:1.6cqw;padding:.6cqw 1.2cqw;transform:rotate(-8deg);pointer-events:none}
 #zoom{position:absolute;inset:0;z-index:30;background:rgba(20,12,24,.7);display:grid;place-items:center;perspective:1200px}
 #zoom[hidden]{display:none}
 #zoomCard{width:min(56cqh,92%)}
@@ -331,7 +334,7 @@ button{cursor:pointer}
       <div class="row"><button id="nkGo" disabled>Reset everything</button></div>
     </details>
       </section>
-    <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button><small class="ver">Elf Watch 1.0</small></div>
+    <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button><small class="ver">Mr D Porter</small></div>
   </div>
 
   <div class="panel" id="practice" hidden>
@@ -383,6 +386,7 @@ button{cursor:pointer}
     <p><b>Special elves</b> are made of shimmering frost and only visit classes that can welcome 5 elves in a row without getting too loud. Their cards are shiny!</p>
     <p><b>Santa's own elves</b> wear little red Santa suits and big black boots. They only appear for a class that welcomes 10 elves in a row, and they report back to Santa himself. Their cards are trimmed with gold.</p>
     <p class="sig">Signed, Head Elf of the Department of Peace and Quiet</p>
+    <p class="maker">Elf Watch by Mr D Porter</p>
   </div></div>
   <div class="panel" id="book" hidden>
     <h2><span>The Elf Ledger <small id="bookCount" style="font-size:18px"></small></span><span class="bkBtns"><button id="bLore">📜 The elf story</button><button data-close="book">Close</button></span></h2>
@@ -448,7 +452,7 @@ let spots = store.get('spots2', null) || DEFAULT_SPOTS.map(s => ({...s}));
 /* ---------- the 100 elves ---------- */
 const COMMON = ['Jingle','Twinkle','Sprout','Pickle','Cocoa','Buttons','Gumdrop','Nutmeg','Pepper','Ginger','Sugarplum','Holly','Mistletoe','Cinnamon','Sprinkles','Biscuit','Marshmallow','Shortbread','Clementine','Pudding','Figgy','Noodle','Bramble','Juniper','Hazel','Maple','Willow','Robin','Berry','Cranberry','Chestnut','Acorn','Pinecone','Ribbon','Bauble','Tinker','Pippin','Fizzwick','Wiggles','Scamp','Mischief','Muffin','Cupcake','Toffee','Fudge','Pretzel','Waffles','Crumpet','Bumble','Doodle','Flick','Zippy','Skipper','Merry','Carol','Noel','Ivy','Poppy','Daisy','Rosie','Tilly','Milo','Ollie','Teddy','Benji','Archie','Freddie','Lulu','Bea','Mabel','Otis','Hugo','Ziggy','Kiki','Rufus','Percy','Nell','Elfie','Sparky','Tumble','Taffy','Jolly'];
 const FROST = ['Frostine','Icicle','Glacier Gus','Snowdrop','Crystal','Blizzard Bo','Flurry','Sleet','Polaris','Shiver','Aurora','Frosty Finn'];
-const SECRET = ['Kris Kringlet','Little Nick','Rudy Roundtum','Sir Chimney','Ho-Ho Hattie','Belly Bert'];
+const SECRET = ['Kris Kringlet','Little Nick','Rudy Roundtum','Sir Chimney','Ho-Ho Hattie','Elf Porter'];
 const JOBS = ['Toy tester','Ribbon curler','Sleigh polisher','Biscuit taster','Reindeer brusher','Present wrapper','Bell tuner','Snow-globe shaker','Map reader','List checker','Teddy stitcher','Jigsaw builder','Paint dabber','Candy-cane striper','Stocking darner','Bauble buffer','Gingerbread architect','Tinsel untangler'];
 const FROST_JOBS = ['Icicle sculptor','Snowflake designer','Frost painter','Northern-lights keeper','Snow-cloud shepherd','Igloo builder'];
 const SECRET_JOBS = ['Keeper of the secret list','Chimney scout','Midnight route planner','Sleigh-bell silencer','Kindness inspector','Present-sack packer'];
@@ -834,7 +838,7 @@ function renderBook(){
   const seen = new Set(visited.map(v => v.id));
   $('bookCount').textContent = `${seen.size} of 100 collected`;
   $('grid').innerHTML = ELVES.map(e => seen.has(e.id) ? cardHTML(e, false)
-    : `<div class="tc back"><div class="tc-f"><div class="tc-in"><div class="q">?</div><small>${e.tier === 'frost' ? '◆ Special elf' : e.tier === 'secret' ? "★ Santa's own elf" : 'Not found yet'}<br>No. ${String(e.id + 1).padStart(3, '0')}</small></div></div></div>`).join('');
+    : `<div class="tc back"><div class="tc-f"><span class="mono">MDP</span><div class="tc-in"><div class="q">?</div><small>${e.tier === 'frost' ? '◆ Special elf' : e.tier === 'secret' ? "★ Santa's own elf" : 'Not found yet'}<br>No. ${String(e.id + 1).padStart(3, '0')}</small></div></div></div>`).join('');
 }
 function openCard(id){
   $('zoomCard').innerHTML = cardHTML(ELVES[id], true); $('zoom').hidden = false; sfx.pick(ELVES[id].tier);
