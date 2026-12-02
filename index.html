@@ -73,6 +73,7 @@ button{cursor:pointer}
 .d-up .tag{top:20%}.d-down .tag{top:92%;transform:translate(-50%,0) scale(0)}.show.named.d-down .tag{transform:translate(-50%,0) scale(1)}
 .d-left .tag{top:0;left:72%}.d-right .tag{top:0;left:28%}
 .frost .tag{background:#e3f8ff;border-color:#0b7fab}.secret .tag{background:#fff4c2;border-color:#b8860b}
+.confetti{position:absolute;z-index:6;pointer-events:none;box-shadow:0 .1cqh .2cqh rgba(0,0,0,.2)}
 .sparkle{position:absolute;width:3cqh;height:3cqh;margin:-1.5cqh;pointer-events:none;animation:spk 1.2s ease-out forwards}
 @keyframes spk{from{transform:scale(0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(180deg);opacity:0}}
 
@@ -756,6 +757,7 @@ function pop(id, opt = {}){
   const stay = opt.test ? 3500 : opt.visitor ? 16000 + Math.random() * 6000 : 8000 + Math.random() * 9000;
   occ.set(si, { id, el, until: performance.now() + stay, visitor: !!opt.visitor });
   if (opt.visitor) sparkle(sp, e.tier);
+  if (!opt.test) confetti(sp, e.tier, !!opt.visitor);
 }
 function hide(si, fast){
   const o = occ.get(si); if (!o) return;
@@ -765,6 +767,29 @@ function hide(si, fast){
   setTimeout(() => o.el.remove(), fast ? 400 : 900);
 }
 function hideAll(fast){ for (const k of [...occ.keys()]) hide(k, fast); }
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function confetti(sp, tier, big){
+  if (calmMotion.matches) return;
+  const cols = tier === 'frost' ? ['#4cc9f0','#a5e8ff','#ffffff','#74c0fc','#d0f4ff','#f2b705']
+    : tier === 'secret' ? ['#f2b705','#ffd43b','#d62828','#ffffff','#e5383b','#fff3bf']
+    : ['#d62828','#2f9e44','#f2b705','#ffffff','#e5383b','#51cf66','#4dabf7','#f783ac'];
+  const n = big ? 64 : 26, up = sp.d === 'down' ? 0 : sp.d === 'up' ? -sp.s * 40 : -sp.s * 20;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div'), w = (big ? 1 : .8) + Math.random() * .9, round = Math.random() < .2;
+    c.className = 'confetti';
+    c.style.cssText = `left:${sp.x*100}%;top:calc(${sp.y*100}% + ${up.toFixed(1)}cqh);width:${w.toFixed(2)}cqh;height:${(round ? w : w * 1.7).toFixed(2)}cqh;background:${cols[i % cols.length]};border-radius:${round ? '50%' : '.15cqh'}`;
+    $('elves').appendChild(c);
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = (big ? 12 : 7) + Math.random() * (big ? 15 : 8);
+    const dx = Math.cos(a) * v, dy = Math.sin(a) * v, fall = 10 + Math.random() * 12, spin = (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 540);
+    const t = 1500 + Math.random() * 900;
+    c.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) rotate(0) scale(.4)', opacity: 1 },
+      { transform: `translate(-50%,-50%) translate(${dx.toFixed(1)}cqh,${dy.toFixed(1)}cqh) rotate(${spin * .4}deg) rotateY(180deg) scale(1)`, opacity: 1, offset: .3, easing: 'ease-in' },
+      { transform: `translate(-50%,-50%) translate(${(dx * 1.4).toFixed(1)}cqh,${(dy + fall).toFixed(1)}cqh) rotate(${spin}deg) rotateY(540deg) scale(1)`, opacity: 0 }
+    ], { duration: t, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }).onfinish = () => c.remove();
+    setTimeout(() => c.remove(), t + 200);
+  }
+}
 function sparkle(sp, tier){
   const ch = tier === 'frost' ? '❄' : '★', col = tier === 'frost' ? '#4cc9f0' : tier === 'secret' ? '#f2b705' : '#ffd43b';
   for (let i = 0; i < 10; i++) {
@@ -793,7 +818,7 @@ function arrive(){
     const e = pool[Math.floor(Math.random() * pool.length)];
     visited.push({ id: e.id, t: Date.now() }); store.set('visited', visited);
     const head = e.tier === 'frost' ? '❄ A special elf has arrived!' : e.tier === 'secret' ? "★ One of Santa's own elves is here!" : 'A new elf has come to play!';
-    showBanner(head, 'Check the board to see who it is.', e.tier, 5000);
+    showBanner(head, 'Check the Elf Ledger to see who it is.', e.tier, 5000);
     chime(e.tier); 
     pop(e.id, { visitor: true });
     if (visited.length === ELVES.length) setTimeout(() => showBanner('All 100 elves have visited!', 'What a wonderfully quiet class. They will keep coming back to play.', 'secret', 8000), 7000);
