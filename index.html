@@ -129,6 +129,11 @@ button{cursor:pointer}
 .panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel .note{font-size:15px;opacity:.8;margin:6px 0}
 #settings{right:2%;top:7%;width:min(380px,90%)}
+#backup{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90%);max-height:90%;font-size:17px}
+#backup ol{margin:6px 0 8px;padding-left:24px}#backup li{margin:3px 0}
+#bkStatus{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:#eef6ee;border:2px solid #2f9e44}
+#bkStatus.warn{background:#fff4e0;border-color:#f08c00}#bkStatus.off{background:#f3f0ea;border-color:#b5a98f}
+#backup .go{background:#2f9e44;color:#fff}
 #practice{left:2%;bottom:3%;width:min(300px,60%)}
 #edit{right:2%;bottom:3%;width:min(360px,80%)}
 #edit.lft{right:auto;left:2%}
@@ -229,6 +234,7 @@ button{cursor:pointer}
     <button id="bSettings">Settings</button>
     <button id="bEdit">Edit hiding spots</button>
     <button id="bBook">Elf register</button>
+    <button id="bBackup">Backup</button>
     <button id="bFull">Full screen</button>
   </div>
 
@@ -290,6 +296,25 @@ button{cursor:pointer}
   </div>
 
   <button id="help" aria-label="About the elves"><span class="wire"></span><span class="q">?</span></button>
+  <div class="panel" id="backup" hidden>
+    <h2>Keep your elves safe <button data-close="backup">Close</button></h2>
+    <p>Your elf collection and settings are saved inside this web browser on this computer. That works fine on its own, but if the browser's history or cache is ever cleared (some school IT systems do this automatically), it's <b>bye bye collection of elves!</b></p>
+    <p>A backup folder keeps a spare copy somewhere safe. Once it's set up, a fresh copy is saved automatically every time a new elf visits, and whenever you change the settings or hiding spots.</p>
+    <p><b>How to set it up (you only need to do this once):</b></p>
+    <ol>
+      <li>Press <b>Choose backup folder</b>.</li>
+      <li>Pick or make a folder, for example <i>Documents › Elf backup</i>, or your OneDrive or a shared staff drive.</li>
+      <li>Press <b>Allow</b> (or <b>Edit files</b>) when the browser asks.</li>
+    </ol>
+    <p>After the browser has been closed, it may ask once more for permission the first time you click anything. Just press <b>Allow</b>.</p>
+    <p><b>If your elves ever disappear:</b> press <b>Choose backup folder</b>, pick the same folder, and they come straight back.</p>
+    <div id="bkStatus" class="off">Backup folder: not set up yet.</div>
+    <div class="row"><button class="go" id="bkPick">Choose backup folder</button><button id="bkNow">Save a copy now</button></div>
+    <details style="margin-top:12px"><summary>Other ways to back up (any browser)</summary>
+      <p class="note">Automatic backup folders work in Chrome and Edge. In other browsers, or to move your elves to another computer, save a backup file and load it again later.</p>
+      <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    </details>
+  </div>
   <div class="panel" id="lore" hidden>
     <h2>The secret of the classroom elves <button data-close="lore">Close</button></h2>
     <p>Every December, Santa sends one hundred little helpers from the North Pole workshop to look for the calmest, kindest classrooms in the land. When they find one, they sneak inside and hide in the nooks and crannies: behind the bookshelf, inside stockings, under desks, even in the bin!</p>
@@ -319,7 +344,7 @@ const stage = $('stage');
 /* ---------- storage ---------- */
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('elfmeter.'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem('elfmeter.'+k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem('elfmeter.'+k, JSON.stringify(v)); }catch(e){} if (window.__elfBackup) window.__elfBackup(); }
 };
 
 /* ---------- hiding spots (normalised to the picture) ---------- */
@@ -931,6 +956,81 @@ const openLore = () => {
   $('loreInt').textContent = `After ${s < 60 ? s + ' seconds' : m === 1 ? 'one minute' : m + ' minutes'} of calm, a new elf will peek out to say hello.`;
   $('lore').hidden = false; sfx.open();
 };
+/* ---------- backups ---------- */
+const BK_FILE = 'elf-noiseometer-backup.json';
+function idb(){ return new Promise((ok, no) => { const r = indexedDB.open('elfmeter', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function idbGet(k){ try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch(e) { return null; } }
+async function idbSet(k, v){ try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch(e) {} }
+let bkDir = null, bkOK = false, bkTimer = 0, bkLast = null;
+const canFolder = 'showDirectoryPicker' in window;
+const bkData = () => ({ app:'elf-noiseometer', version:1, savedAt:new Date().toISOString(), visited, settings:set, spots });
+function bkShow(text, cls){ const s = $('bkStatus'); s.textContent = text; s.className = cls || ''; }
+function bkRefresh(){
+  if (!canFolder) return bkShow("This browser can't use backup folders. Use Chrome or Edge, or download a backup file below.", 'off');
+  if (!bkDir) return bkShow('Backup folder: not set up yet.', 'off');
+  if (!bkOK) return bkShow(`Backup folder "${bkDir.name}" needs permission again. Click anywhere, then press Allow.`, 'warn');
+  bkShow(`Backing up to the "${bkDir.name}" folder.` + (bkLast ? ` Last saved at ${bkLast.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })} with ${visited.length} elves.` : ''));
+}
+async function bkWrite(){
+  if (!bkDir || !bkOK) return;
+  try {
+    const fh = await bkDir.getFileHandle(BK_FILE, { create:true }), w = await fh.createWritable();
+    await w.write(JSON.stringify(bkData(), null, 1)); await w.close(); bkLast = new Date(); bkRefresh();
+  } catch(e) { bkOK = false; bkRefresh(); }
+}
+window.__elfBackup = () => { clearTimeout(bkTimer); bkTimer = setTimeout(bkWrite, 1200); };
+function bkValid(d){ return d && d.app === 'elf-noiseometer' && Array.isArray(d.visited); }
+function bkApply(d){
+  const fresh = visited.length === 0, seen = new Map(visited.map(v => [v.id, v]));
+  for (const v of d.visited) if (ELVES[v.id] && !seen.has(v.id)) seen.set(v.id, { id: v.id, t: +v.t || Date.now() });
+  const merged = [...seen.values()].sort((a, b) => a.t - b.t), added = merged.length - visited.length;
+  try {
+    localStorage.setItem('elfmeter.visited', JSON.stringify(merged));
+    if (fresh && d.settings) localStorage.setItem('elfmeter.settings', JSON.stringify(d.settings));
+    if (fresh && Array.isArray(d.spots) && d.spots.length) localStorage.setItem('elfmeter.spots2', JSON.stringify(d.spots));
+  } catch(e) {}
+  return added;
+}
+async function bkPick(){
+  if (!canFolder) return bkRefresh();
+  try { bkDir = await showDirectoryPicker({ id:'elfbackup', mode:'readwrite' }); }
+  catch(e) { if (e.name !== 'AbortError') bkShow("Folders can't be opened from this window. Open the downloaded file in Chrome or Edge to set up a backup folder.", 'warn'); return; }
+  bkOK = true; await idbSet('dir', bkDir);
+  try {
+    const f = await (await bkDir.getFileHandle(BK_FILE)).getFile(), d = JSON.parse(await f.text());
+    if (bkValid(d) && bkApply(d) > 0) { bkShow('Found your elves in the backup. Bringing them back…'); setTimeout(() => location.reload(), 900); return; }
+  } catch(e) {}
+  bkWrite();
+}
+async function bkInit(){
+  if (!canFolder) return bkRefresh();
+  bkDir = await idbGet('dir');
+  if (bkDir) { try { bkOK = (await bkDir.queryPermission({ mode:'readwrite' })) === 'granted'; } catch(e) { bkOK = false; } }
+  bkRefresh(); if (bkOK) bkWrite();
+}
+addEventListener('pointerdown', async () => {
+  if (!bkDir || bkOK) return;
+  try { bkOK = (await bkDir.requestPermission({ mode:'readwrite' })) === 'granted'; } catch(e) {}
+  bkRefresh(); if (bkOK) bkWrite();
+}, true);
+$('bkPick').onclick = bkPick;
+$('bkNow').onclick = () => { if (bkDir && bkOK) bkWrite(); else bkPick(); };
+$('bkDown').onclick = () => {
+  const a = document.createElement('a'), d = new Date();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(bkData(), null, 1)], { type:'application/json' }));
+  a.download = `elf-noiseometer-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+$('bkLoad').onclick = () => $('bkFile').click();
+$('bkFile').onchange = async () => {
+  const f = $('bkFile').files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!bkValid(d)) throw 0; const n = bkApply(d); bkShow(n > 0 ? `Loaded ${n} more elves. Reloading…` : 'That backup has no elves you are missing, but it has been checked.'); if (n > 0) setTimeout(() => location.reload(), 900); }
+  catch(e) { bkShow("That file doesn't look like an elf backup.", 'warn'); }
+  $('bkFile').value = '';
+};
+$('bBackup').onclick = () => { $('backup').hidden = !$('backup').hidden; bkRefresh(); };
+bkInit();
+
 const closeLore = () => { if ($('lore').hidden) return; $('lore').hidden = true; sfx.close(); };
 $('help').onclick = openLore;
 stage.addEventListener('pointerdown', ev => { if (!$('lore').hidden && !ev.target.closest('#lore, #help')) closeLore(); });
@@ -953,7 +1053,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice','backup']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 let idleT = 0;
