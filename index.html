@@ -103,7 +103,12 @@ button{cursor:pointer}
 #lore h3{margin:14px 0 2px;color:#1f5f3a;font-size:22px;font-weight:400}
 #lore p{margin:4px 12px 8px}
 #lore .sig{text-align:right;font-style:italic;color:#7a5a2a;padding-bottom:2cqh}
-#book .bkBtns{display:flex;gap:10px}#bLore{background:#f6e7c1;border-color:#7a5a2a}
+#book .bkBtns{display:flex;gap:10px}#book .bkBtns{align-items:center}
+#book h2 #bLore{position:relative;min-height:44px;padding:4px 22px;border-radius:999px;border:3px solid #f2b705;color:#fff;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.35);background:linear-gradient(115deg,#b3261e,#d9480f,#e8a33d,#2f7d4a,#7a2e5a,#b3261e);background-size:500% 100%;animation:cosy 9s linear infinite,cglow 1.8s ease-in-out infinite alternate}
+#book h2 #bLore:hover{filter:brightness(1.1);transform:translateY(-1px)}#book h2 #bLore:active{transform:translateY(2px)}
+@keyframes cosy{to{background-position:100% 0}}
+@keyframes cglow{from{box-shadow:0 0 6px rgba(255,200,90,.5),0 3px 0 rgba(0,0,0,.3)}to{box-shadow:0 0 22px rgba(255,200,90,.95),0 3px 0 rgba(0,0,0,.3)}}
+@media (prefers-reduced-motion:reduce){#book h2 #bLore{animation:none}}
 /* banner */
 #banner{position:absolute;left:50%;top:13%;transform:translate(-50%,-30cqh);background:#fff;border:.4cqh solid var(--ink);border-radius:2cqh;padding:1cqh 3cqh;font-size:3.6cqh;text-align:center;box-shadow:0 .8cqh 0 rgba(0,0,0,.2);transition:transform .6s cubic-bezier(.3,1.5,.5,1);z-index:5;max-width:70%}
 #banner.on{transform:translate(-50%,0)}
