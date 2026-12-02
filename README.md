@@ -9,7 +9,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 
 ## Using it
 
-Open `index.html` in a browser (Chrome or Edge work well) and allow microphone access when asked. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Settings. Offline, it snows.
+Open `index.html` in a browser (Chrome or Edge work well) and allow microphone access when asked. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
 
 ## Fitting the hiding spots
 
@@ -17,4 +17,4 @@ Press **Edit hiding spots**. Drag a spot's red dot to move it. For a closer fit,
 
 ## Backing up your elves
 
-The collection is saved in the browser, so clearing the browser's cache would lose it. Press **Backup** and **Choose backup folder** (Chrome or Edge) to keep a copy that updates automatically after every new elf. If the elves ever disappear, choose the same folder again to bring them back. In other browsers, use **Download a backup file** and **Load a backup file**.
+The collection is saved in the browser, so clearing the browser's cache would lose it. Open **Calibration › Backup** and press **Choose backup folder** (Chrome or Edge) to keep a copy that updates automatically after every new elf. If the elves ever disappear, choose the same folder again to bring them back. In other browsers, use **Download a backup file** and **Load a backup file**.

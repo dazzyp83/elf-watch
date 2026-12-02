@@ -128,12 +128,17 @@ button{cursor:pointer}
 .panel select,.panel input[type=text],.panel textarea{font-size:16px;padding:4px 6px;border:2px solid var(--ink);border-radius:8px;background:#fff}
 .panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel .note{font-size:15px;opacity:.8;margin:6px 0}
-#settings{right:2%;top:7%;width:min(380px,90%)}
-#backup{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90%);max-height:90%;font-size:17px}
+#settings{right:2%;top:7%;width:min(460px,92%);padding-top:0}
+#settings h2{position:sticky;top:0;z-index:3;background:#fffdf7;margin:0 -18px 0;padding:12px 18px 8px}
+.tabs{position:sticky;top:52px;z-index:3;background:#fffdf7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 -18px 6px;padding:2px 18px 10px;border-bottom:2px solid #eadfca}
+.panel .tabs button{padding:2px 6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.panel .tabs button[aria-selected=true]{background:#c92a2a;color:#fff}
+.tab[hidden]{display:none}
+#tab-backup ol{margin:6px 0 8px;padding-left:24px}#tab-backup li{margin:3px 0}#tab-backup p{margin:6px 0}
 #backup ol{margin:6px 0 8px;padding-left:24px}#backup li{margin:3px 0}
 #bkStatus{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:#eef6ee;border:2px solid #2f9e44}
 #bkStatus.warn{background:#fff4e0;border-color:#f08c00}#bkStatus.off{background:#f3f0ea;border-color:#b5a98f}
-#backup .go{background:#2f9e44;color:#fff}
+#tab-backup .go{background:#2f9e44;color:#fff}
 #practice{left:2%;bottom:3%;width:min(300px,60%)}
 #edit{right:2%;bottom:3%;width:min(360px,80%)}
 #edit.lft{right:auto;left:2%}
@@ -231,21 +236,21 @@ button{cursor:pointer}
   <div id="bar">
     <button class="go" id="bStart">▶ Start listening</button>
     <button id="bPractice">Practice mode</button>
-    <button id="bSettings">Settings</button>
+    <button id="bSettings">Calibration</button>
     <button id="bEdit">Edit hiding spots</button>
     <button id="bBook">Elf register</button>
-    <button id="bBackup">Backup</button>
     <button id="bFull">Full screen</button>
   </div>
 
   <div class="panel" id="settings" hidden>
-    <h2>Settings <button data-close="settings">Close</button></h2>
+    <h2>Calibration <button data-close="settings">Close</button></h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="sound" aria-selected="true">Sound</button><button role="tab" data-tab="elves">Elves</button><button role="tab" data-tab="classroom">Classroom</button><button role="tab" data-tab="backup">Backup</button>
+    </div>
+    <section class="tab" id="tab-sound">
     <label>Noise limit <span id="vThr"></span><input type="range" id="sThr" min="5" max="95"></label>
     <label>Microphone sensitivity <span id="vSens"></span><input type="range" id="sSens" min="-25" max="25"></label>
-    <label>Quiet time for each new elf <span id="vInt"></span><input type="range" id="sInt" min="10" max="300" step="5"></label>
     <label>Noise allowed before elves hide <span id="vGrace"></span><input type="range" id="sGrace" min="0.5" max="6" step="0.5"></label>
-    <label>Most elves on screen at once <span id="vMax"></span><input type="range" id="sMax" min="1" max="14"></label>
-    <label>Elf size <span id="vSize"></span><input type="range" id="sSize" min="0.6" max="2" step="0.05"></label>
     <label>When it gets too loud
       <select id="sMode" style="grid-column:1/-1">
         <option value="reset">Elves hide and the streak starts again</option>
@@ -253,17 +258,44 @@ button{cursor:pointer}
         <option value="pause">Elves hide, the streak just pauses</option>
       </select></label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (elves arriving and running away, the elf register and its cards)</label>
+    </section>
+    <section class="tab" id="tab-elves" hidden>
+    <label>Quiet time for each new elf <span id="vInt"></span><input type="range" id="sInt" min="10" max="300" step="5"></label>
+    <label>Most elves on screen at once <span id="vMax"></span><input type="range" id="sMax" min="1" max="14"></label>
+    <label>Elf size <span id="vSize"></span><input type="range" id="sSize" min="0.6" max="2" step="0.05"></label>
+    <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
+    <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
+    </section>
+    <section class="tab" id="tab-classroom" hidden>
+    <label>Name on the notice board poster<input type="text" id="sPoster" maxlength="40" placeholder="For example Class 4B or Mr Smith's Class" style="grid-column:1/-1"></label>
     <label>Weather outside the windows
       <select id="sWx" style="grid-column:1/-1">
         <option value="live">Match the local weather</option>
         <option value="snow">Always snowy</option>
       </select></label>
-    <label>Name on the notice board poster<input type="text" id="sPoster" maxlength="40" placeholder="For example Class 4B or Mr Smith's Class" style="grid-column:1/-1"></label>
     <label>Town for the weather<input type="text" id="sTown" placeholder="For example Leeds" style="grid-column:1/-1"></label>
     <div class="row"><button id="bTown">Use this town</button><button id="bLoc">Use my location</button></div>
     <p class="note" id="wxNote">Weather: snowy (default)</p>
-    <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
-    <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
+    <p class="note">To move where the elves hide, use <b>Edit hiding spots</b> in the top bar.</p>
+    </section>
+    <section class="tab" id="tab-backup" hidden>
+    <p class="bkp">Your elf collection and settings are saved inside this web browser on this computer. That works fine on its own, but if the browser's history or cache is ever cleared (some school IT systems do this automatically), it's <b>bye bye collection of elves!</b></p>
+    <p>A backup folder keeps a spare copy somewhere safe. Once it's set up, a fresh copy is saved automatically every time a new elf visits, and whenever you change the settings or hiding spots.</p>
+    <p><b>How to set it up (you only need to do this once):</b></p>
+    <ol>
+      <li>Press <b>Choose backup folder</b>.</li>
+      <li>Pick or make a folder, for example <i>Documents › Elf backup</i>, or your OneDrive or a shared staff drive.</li>
+      <li>Press <b>Allow</b> (or <b>Edit files</b>) when the browser asks.</li>
+    </ol>
+    <p>After the browser has been closed, it may ask once more for permission the first time you click anything. Just press <b>Allow</b>.</p>
+    <p><b>If your elves ever disappear:</b> press <b>Choose backup folder</b>, pick the same folder, and they come straight back.</p>
+    <div id="bkStatus" class="off">Backup folder: not set up yet.</div>
+    <div class="row"><button class="go" id="bkPick">Choose backup folder</button><button id="bkNow">Save a copy now</button></div>
+    <details style="margin-top:12px"><summary>Other ways to back up (any browser)</summary>
+      <p class="note">Automatic backup folders work in Chrome and Edge. In other browsers, or to move your elves to another computer, save a backup file and load it again later.</p>
+      <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    </details>
+      </section>
   </div>
 
   <div class="panel" id="practice" hidden>
@@ -296,25 +328,6 @@ button{cursor:pointer}
   </div>
 
   <button id="help" aria-label="About the elves"><span class="wire"></span><span class="q">?</span></button>
-  <div class="panel" id="backup" hidden>
-    <h2>Keep your elves safe <button data-close="backup">Close</button></h2>
-    <p>Your elf collection and settings are saved inside this web browser on this computer. That works fine on its own, but if the browser's history or cache is ever cleared (some school IT systems do this automatically), it's <b>bye bye collection of elves!</b></p>
-    <p>A backup folder keeps a spare copy somewhere safe. Once it's set up, a fresh copy is saved automatically every time a new elf visits, and whenever you change the settings or hiding spots.</p>
-    <p><b>How to set it up (you only need to do this once):</b></p>
-    <ol>
-      <li>Press <b>Choose backup folder</b>.</li>
-      <li>Pick or make a folder, for example <i>Documents › Elf backup</i>, or your OneDrive or a shared staff drive.</li>
-      <li>Press <b>Allow</b> (or <b>Edit files</b>) when the browser asks.</li>
-    </ol>
-    <p>After the browser has been closed, it may ask once more for permission the first time you click anything. Just press <b>Allow</b>.</p>
-    <p><b>If your elves ever disappear:</b> press <b>Choose backup folder</b>, pick the same folder, and they come straight back.</p>
-    <div id="bkStatus" class="off">Backup folder: not set up yet.</div>
-    <div class="row"><button class="go" id="bkPick">Choose backup folder</button><button id="bkNow">Save a copy now</button></div>
-    <details style="margin-top:12px"><summary>Other ways to back up (any browser)</summary>
-      <p class="note">Automatic backup folders work in Chrome and Edge. In other browsers, or to move your elves to another computer, save a backup file and load it again later.</p>
-      <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-    </details>
-  </div>
   <div class="panel" id="lore" hidden>
     <h2>The secret of the classroom elves <button data-close="lore">Close</button></h2>
     <p>Every December, Santa sends one hundred little helpers from the North Pole workshop to look for the calmest, kindest classrooms in the land. When they find one, they sneak inside and hide in the nooks and crannies: behind the bookshelf, inside stockings, under desks, even in the bin!</p>
@@ -943,7 +956,7 @@ $('bPractice').onclick = () => {
   practice = true; $('practice').hidden = false; $('bPractice').classList.add('on');
 };
 $('sPr').oninput = () => $('vPr').textContent = $('sPr').value; $('vPr').textContent = $('sPr').value;
-$('bSettings').onclick = () => $('settings').hidden = !$('settings').hidden;
+$('bSettings').onclick = () => { const S = $('settings'); S.hidden = !S.hidden; if (!S.hidden) { showTab('sound'); S.scrollTop = 0; } };
 $('bEdit').onclick = () => setEdit(!editing);
 $('bEditDone').onclick = () => setEdit(false);
 {
@@ -1028,7 +1041,12 @@ $('bkFile').onchange = async () => {
   catch(e) { bkShow("That file doesn't look like an elf backup.", 'warn'); }
   $('bkFile').value = '';
 };
-$('bBackup').onclick = () => { $('backup').hidden = !$('backup').hidden; bkRefresh(); };
+function showTab(t){
+  document.querySelectorAll('#settings [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('#settings .tab').forEach(s => s.hidden = s.id !== 'tab-' + t);
+  if (t === 'backup') bkRefresh();
+}
+document.querySelectorAll('#settings [data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 bkInit();
 
 const closeLore = () => { if ($('lore').hidden) return; $('lore').hidden = true; sfx.close(); };
@@ -1053,7 +1071,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice','backup']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 let idleT = 0;
