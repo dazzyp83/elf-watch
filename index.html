@@ -105,13 +105,49 @@ button{cursor:pointer}
 #edit{right:2%;bottom:3%;width:min(360px,80%)}
 #edit textarea{width:100%;height:80px;font-family:monospace;font-size:13px}
 #book{inset:5% 6%}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.card{border:2px solid var(--ink);border-radius:12px;padding:6px;text-align:center;background:#fff;font-size:15px;line-height:1.15}
-.card svg{width:60px;height:96px;overflow:visible}
-.card b{display:block;font-size:17px}
-.card.frost{background:#e3f8ff}.card.secret{background:#fff4c2}
-.card.lock svg{filter:brightness(0);opacity:.18}
-.card.lock{background:#f3f0ea;color:#888}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:4px}
+.tc{--f:#1f7a4c;--p:#fff8e7;--s:#cdeccf;display:block;position:relative;aspect-ratio:63/88;container-type:inline-size;padding:0;cursor:pointer;border:0;background:none;font:inherit;color:var(--ink);text-align:left;width:100%;transition:transform .2s;border-radius:12px}
+.tc-f{isolation:isolate;position:relative;height:100%;border-radius:5cqw;padding:3.2cqw;background:var(--f);box-shadow:0 1.5cqw 0 rgba(0,0,0,.25);overflow:hidden}
+.tc:hover,.tc:focus-visible{transform:translateY(-4px) rotate(-1deg)}
+.tc:focus-visible{outline:3px solid #1c7ed6;outline-offset:3px}
+.tc-in{position:relative;height:100%;overflow:hidden;border-radius:3cqw;background:var(--p);display:flex;flex-direction:column;padding:3cqw 4cqw;gap:2cqw}
+.tc-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+.tc-name{font-size:9cqw;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-hp{font-size:6.5cqw;white-space:nowrap;color:#c92a2a}.tc-hp b{font-size:9cqw}
+.tc-pic{position:relative;flex:0 0 52%;border:1.2cqw solid #c9a227;border-radius:2cqw;background:radial-gradient(circle at 50% 35%,#fff 0,var(--s) 70%);display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.tc-pic svg{height:92%;width:auto;overflow:visible}
+.tc-type{flex-shrink:0;font-size:5cqw;text-align:center;background:#e9dcb9;border-radius:2cqw;padding:.6cqw 2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-detail{display:none}
+.tc-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:5cqw;opacity:.8}
+.tc.frost{--f:linear-gradient(135deg,#bfefff,#e8f7ff 30%,#9fd8f5 50%,#f4fbff 70%,#7cc8ee);--p:#effaff;--s:#bfe9ff}
+.tc.secret{--f:linear-gradient(135deg,#8a0b1c,#d4202f 40%,#a50f20 60%,#e0303d);--p:#fff3e0;--s:#ffd6d6}
+.tc.secret .tc-pic{border-color:#f2b705;background:radial-gradient(circle at 50% 35%,#fff7cf 0,#ffd27a 75%)}
+.tc.frost .tc-pic{border-color:#9fdcf5}
+.tc.frost .tc-f::after,.tc.secret .tc-f::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-size:300% 300%;animation:holo 4s linear infinite}
+.tc.frost .tc-f::after{background-image:linear-gradient(115deg,transparent 20%,rgba(255,120,200,.55) 30%,rgba(120,220,255,.6) 38%,rgba(160,255,170,.55) 46%,rgba(255,240,120,.55) 54%,transparent 64%);opacity:.45}
+.tc.secret .tc-f::after{background-image:linear-gradient(115deg,transparent 30%,rgba(255,230,140,.8) 45%,rgba(255,255,255,.9) 50%,rgba(255,215,90,.8) 55%,transparent 70%);opacity:.4}
+@keyframes holo{from{background-position:100% 100%}to{background-position:0 0}}
+.tc .glint{position:absolute;color:#fff;font-size:8cqw;text-shadow:0 0 2cqw #8fe3ff;animation:tw 1.8s ease-in-out infinite;pointer-events:none;z-index:2}
+.tc.back .tc-f{background:repeating-linear-gradient(45deg,#b02020 0 6cqw,#c92a2a 6cqw 12cqw)}
+.tc.back .tc-in{background:transparent;align-items:center;justify-content:center;border:1.5cqw solid #1f7a4c;color:#fff}
+.tc.back .q{width:40cqw;height:40cqw;border-radius:50%;background:#fff;color:#c92a2a;display:grid;place-items:center;font-size:24cqw;border:2cqw solid #1f7a4c}
+.tc.back small{font-size:6cqw;text-align:center}
+#zoom{position:absolute;inset:0;z-index:30;background:rgba(20,12,24,.7);display:grid;place-items:center;perspective:1200px}
+#zoom[hidden]{display:none}
+#zoomCard{width:min(56cqh,92%)}
+#zoom .tc{cursor:default;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .15s;animation:zin .45s cubic-bezier(.3,1.5,.5,1)}
+#zoom .tc:hover{transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg))}
+@keyframes zin{from{transform:scale(.3) rotate(-8deg)}}
+#zoom .tc-pic{flex:1 1 0;min-height:20cqw}
+#zoom .tc-detail{display:block;flex:none}
+#zoom .tc-foot{margin-top:0}
+#zoom .tc-name{font-size:8cqw}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:.4cqw solid rgba(0,0,0,.15);padding:1cqw 0}
+.mv b{font-size:5.4cqw;font-weight:700}.mv span{font-size:6cqw;color:#c92a2a}.mv p{grid-column:1/-1;margin:0;font-size:4cqw;line-height:1.1}
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:1cqw 4cqw;margin-top:1cqw}.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3cqw;font-size:4.2cqw}.st i{grid-column:1/-1}
+.st i{height:2.6cqw;border-radius:2cqw;background:#e6dcc4;overflow:hidden}.st i b{display:block;height:100%;background:linear-gradient(90deg,#2f9e44,#f2b705)}
+.flv{font-size:4cqw;font-style:italic;margin:1cqw 0 0;line-height:1.1}
+#zoomX{position:absolute;top:2%;right:2%;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:2px 14px;font-size:18px}
 
 /* edit mode */
 #marks{position:absolute;inset:0;z-index:8}
@@ -163,7 +199,7 @@ button{cursor:pointer}
         <option value="drop">Elves hide and one elf's worth of progress is lost</option>
         <option value="pause">Elves hide, the streak just pauses</option>
       </select></label>
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play a tiny chime when a new elf arrives</label>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (a chime when an elf arrives, a scurry when they run away)</label>
     <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
     <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
   </div>
@@ -200,6 +236,7 @@ button{cursor:pointer}
     <h2><span>The elf register <small id="bookCount" style="font-size:18px"></small></span><button data-close="book">Close</button></h2>
     <div id="grid"></div>
   </div>
+  <div id="zoom" hidden><button id="zoomX">Close</button><div id="zoomCard"></div></div>
 </div>
 
 <script>
@@ -256,6 +293,9 @@ const FROST_JOBS = ['Icicle sculptor','Snowflake designer','Frost painter','Nort
 const SECRET_JOBS = ['Keeper of the secret list','Chimney scout','Midnight route planner','Sleigh-bell silencer','Kindness inspector','Present-sack packer'];
 const LOVES = ['hot cocoa','marshmallows','jigsaws','snowball fights','quiet reading','sticker charts','gingerbread','tidy desks','glitter','counting stars','spelling','sledging','knock-knock jokes','origami','dancing','times tables','sharpened pencils','fairy lights','board games','mince pies'];
 
+const MOVES = [['Sneaky Peek','Pops out from behind something when nobody is looking.'],['Tinsel Twirl','Spins so fast that everyone nearby gets glittery.'],['Giggle Fit','Makes the whole class try very hard not to laugh.'],['Shelf Leap','Jumps from shelf to shelf without a sound.'],['Sock Swap','Swaps all the odd socks in the lost-property box.'],['Hide and Squeak','Hides somewhere silly and squeaks once.'],['Pencil Pinch','Borrows a pencil and returns it perfectly sharpened.'],['Paper-Chain Dash','Races along a paper chain like a tightrope.'],['Biscuit-Tin Nap','Falls fast asleep in the biscuit tin.'],['Jingle Jog','Jogs around the room with tiny jingling bells.'],['Glue-Stick Stick','Sticks googly eyes on anything left lying around.'],['Book Fort','Builds a fort out of reading books in seconds.']];
+const FROST_MOVES = [['Frost Glint','Draws sparkly frost patterns on the windows.'],['Snowflake Shower','Makes a tiny snowfall over one lucky desk.'],['Icicle Slide','Slides down the curtains on a trail of ice.'],['Chilly Hush','A cool breeze that makes everyone whisper.'],['Aurora Glow','Lights up the room in shimmering colours.']];
+const SANTA_MOVES = [['Ho-Ho Hush','One chuckle and the whole room goes quiet.'],['Chimney Drop','Drops down any chimney, even a pretend one.'],['Sleigh Dash','Zooms round the world before the bell rings.'],['List Check','Knows exactly who has been kind today.'],['Sack of Surprises','Pulls something wonderful out of a tiny sack.']];
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const SKIN = ['#ffe0c7','#f9cfa8','#eab48a','#d39a6a','#b07a4f','#8d5a3b','#6b4128','#f6d5c4','#c68c5c'];
 const HAIR = ['#2a1b12','#4a2c1a','#7b4a24','#b9471f','#d9a441','#f0d27a','#1a1a1a','#5a3a22','#e07a2f'];
@@ -291,6 +331,15 @@ COMMON.concat(FROST, SECRET).forEach((name, i) => {
   if (tier === 'secret'){
     Object.assign(e, { hat:'#c8102e', tunic:'#c8102e', collar:'#ffffff', trim:'#ffffff', shoe:'#1b1b1b', glasses: r() < .2, tip: 1, scale: .95 + r() * .35, job: pick(SECRET_JOBS), pom:'pom' });
   }
+  const q = rng(424242 + i * 31), qi = (a, b) => Math.round(a + q() * (b - a)), qp = a => a[Math.floor(q() * a.length)];
+  const lo = tier === 'secret' ? 70 : tier === 'frost' ? 50 : 15, hi = tier === 'common' ? 85 : 100;
+  e.joy = Math.round((tier === 'secret' ? 140 : tier === 'frost' ? 110 : 60) + q() * 40) ;
+  e.stats = [['Cheekiness', qi(lo, hi)], ['Sneakiness', qi(lo, hi)], ['Sparkle', qi(tier === 'common' ? 10 : 70, hi)], ['Kindness', qi(lo, hi)]];
+  const pool = tier === 'frost' ? FROST_MOVES : tier === 'secret' ? SANTA_MOVES : MOVES;
+  const m1 = qp(MOVES); let m2 = qp(pool); while (m2 === m1) m2 = qp(pool);
+  e.moves = [[...m1, qi(10, 40)], [...m2, qi(tier === 'common' ? 30 : 60, tier === 'common' ? 70 : 120)]];
+  e.cm = Math.round(e.scale * 30);
+  e.spot = qp(['the book corner','the cupboard','the coat pegs','the recycling bin','the teacher\'s desk','a pencil pot','the window sill','a backpack','the lost-property box','the tidy tray']);
   ELVES.push(e);
 });
 
@@ -431,6 +480,24 @@ function readLevel(){
   const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-9);
   return Math.max(0, Math.min(100, (db + 75 + set.sens) / 65 * 100));
 }
+function runAway(){
+  if (!set.sound || !actx) return;
+  const t = actx.currentTime, out = actx.createGain(); out.gain.value = .08; out.connect(actx.destination);
+  const sq = actx.createOscillator(), g1 = actx.createGain();
+  sq.type = 'sine'; sq.frequency.setValueAtTime(1500, t); sq.frequency.exponentialRampToValueAtTime(2600, t + .08);
+  g1.gain.setValueAtTime(.0001, t); g1.gain.exponentialRampToValueAtTime(1, t + .01); g1.gain.exponentialRampToValueAtTime(.0001, t + .12);
+  sq.connect(g1).connect(out); sq.start(t); sq.stop(t + .13);
+  const sw = actx.createOscillator(), g2 = actx.createGain();
+  sw.type = 'triangle'; sw.frequency.setValueAtTime(1800, t + .12); sw.frequency.exponentialRampToValueAtTime(220, t + .55);
+  g2.gain.setValueAtTime(.0001, t + .12); g2.gain.exponentialRampToValueAtTime(.9, t + .15); g2.gain.exponentialRampToValueAtTime(.0001, t + .58);
+  sw.connect(g2).connect(out); sw.start(t + .12); sw.stop(t + .6);
+  for (let i = 0; i < 6; i++) {
+    const o = actx.createOscillator(), g = actx.createGain(), s = t + .2 + i * .06;
+    o.type = 'square'; o.frequency.value = 700 - i * 60;
+    g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.35, s + .005); g.gain.exponentialRampToValueAtTime(.0001, s + .035);
+    o.connect(g).connect(out); o.start(s); o.stop(s + .04);
+  }
+}
 function chime(tier){
   if (!set.sound || !actx) return;
   const notes = tier === 'secret' ? [784,988,1175,1568,1976] : tier === 'frost' ? [1319,1568,1976,2637] : [1047,1319,1568];
@@ -516,7 +583,7 @@ function showBanner(title, sub, tier, ms){
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('on'), ms);
 }
 function scare(){
-  scared = true; hideAll(true);
+  scared = true; hideAll(true); runAway();
   $('meter').classList.remove('shake'); void $('meter').offsetWidth; $('meter').classList.add('shake');
   showBanner('Eek! Too loud!', set.mode === 'pause' ? 'The elves ran away. Get quiet and they will come back.' : 'The elves ran away. Get quiet to start a new streak.', 'loud', 3500);
   if (set.mode === 'reset') { calm = 0; prog = 0; run = 0; }
@@ -524,13 +591,38 @@ function scare(){
 }
 
 /* ---------- board ---------- */
+const TYPE = { common:['●','Workshop elf'], frost:['◆','Special elf'], secret:['★',"Santa's own elf"] };
+function cardHTML(e, big){
+  const no = String(e.id + 1).padStart(3, '0'), [sym, type] = TYPE[e.tier];
+  const glints = e.tier === 'frost' ? [[12,20,0],[80,12,.6],[70,46,1.1],[18,58,.3]].map(([x,y,d]) => `<span class="glint" style="left:${x}%;top:${y}%;animation-delay:${d}s">✦</span>`).join('') : '';
+  return `<button class="tc ${e.tier}" data-id="${e.id}" aria-label="${esc(e.name)} card"><div class="tc-f">${glints}<div class="tc-in">
+    <div class="tc-top"><span class="tc-name">${esc(e.name)}</span><span class="tc-hp">JOY <b>${e.joy}</b></span></div>
+    <div class="tc-pic">${elfSVG(e)}</div>
+    <div class="tc-type">${type} · ${esc(e.job)} · ${e.cm} cm</div>
+    ${big ? `<div class="tc-detail">
+      ${e.moves.map(([n, d, p]) => `<div class="mv"><b>${esc(n)}</b><span>${p}</span><p>${esc(d)}</p></div>`).join('')}
+      <div class="sts">${e.stats.map(([n, v]) => `<div class="st"><span>${n}</span><span>${v}</span><i><b style="width:${v}%"></b></i></div>`).join('')}</div>
+      <p class="flv">Loves ${esc(e.loves)}. Often spotted near ${esc(e.spot)}.</p></div>` : ''}
+    <div class="tc-foot"><span>${sym} ${type}</span><span>No. ${no}/100</span></div>
+  </div></div></button>`;
+}
 function renderBook(){
   const seen = new Set(visited.map(v => v.id));
-  $('bookCount').textContent = `${seen.size} of 100 found`;
-  $('grid').innerHTML = ELVES.map(e => seen.has(e.id)
-    ? `<div class="card ${e.tier}">${elfSVG(e)}<b>${tierMark(e)}${esc(e.name)}</b>${esc(e.job)}<br>loves ${esc(e.loves)}</div>`
-    : `<div class="card lock ${e.tier}">${elfSVG(e)}<b>???</b>${e.tier === 'frost' ? '❄ Special elf' : e.tier === 'secret' ? "★ Santa's own elf" : 'Not visited yet'}</div>`).join('');
+  $('bookCount').textContent = `${seen.size} of 100 collected`;
+  $('grid').innerHTML = ELVES.map(e => seen.has(e.id) ? cardHTML(e, false)
+    : `<div class="tc back"><div class="tc-f"><div class="tc-in"><div class="q">?</div><small>${e.tier === 'frost' ? '◆ Special elf' : e.tier === 'secret' ? "★ Santa's own elf" : 'Not found yet'}<br>No. ${String(e.id + 1).padStart(3, '0')}</small></div></div></div>`).join('');
 }
+function openCard(id){
+  $('zoomCard').innerHTML = cardHTML(ELVES[id], true); $('zoom').hidden = false;
+  const c = $('zoomCard').firstElementChild; c.tabIndex = -1; $('zoomX').focus();
+}
+$('grid').addEventListener('click', ev => { const c = ev.target.closest('.tc[data-id]'); if (c) openCard(+c.dataset.id); });
+$('zoom').addEventListener('click', ev => { if (!ev.target.closest('.tc') || ev.target.id === 'zoomX') $('zoom').hidden = true; });
+$('zoom').addEventListener('pointermove', ev => {
+  const c = $('zoomCard').firstElementChild; if (!c) return;
+  const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+  c.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg');
+});
 
 /* ---------- main loop ---------- */
 let last = performance.now(), popCheck = 0, lastSec = -1;
@@ -658,7 +750,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { for (const p of ['settings','practice','book']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { $('zoom').hidden = true; return; } for (const p of ['settings','practice','book']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 let idleT = 0;
