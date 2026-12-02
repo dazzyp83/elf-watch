@@ -21,7 +21,7 @@ The collection is saved in the browser, so clearing the browser's cache would lo
 
 ## Website
 
-The app is published with GitHub Pages at **https://mrdp.co.uk/elf-watch/** (the `CNAME` file sets the domain). The page at the root of the domain just forwards to `/elf-watch/`. The website needs HTTPS, because browsers only allow the microphone on secure pages.
+The app is published with GitHub Pages at **https://mrdp.co.uk/elf-watch/** (the `CNAME` file sets the domain). The root of the domain (https://mrdp.co.uk/) is an animated "under construction" homepage (`index.html`, with its art in `assets/home/`) that links to Elf Watch. The website needs HTTPS, because browsers only allow the microphone on secure pages.
 
 ## Versions
 
