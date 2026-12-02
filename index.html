@@ -163,6 +163,11 @@ button{cursor:pointer}
 #bkStatus{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:#eef6ee;border:2px solid #2f9e44}
 #bkStatus.warn{background:#fff4e0;border-color:#f08c00}#bkStatus.off{background:#f3f0ea;border-color:#b5a98f}
 #tab-backup .go{background:#2f9e44;color:#fff}
+#nuke{margin-top:16px;border:3px solid #c92a2a;border-radius:12px;padding:8px 12px;background:#fff5f5}
+#nuke summary{cursor:pointer;color:#c92a2a;font-weight:700;font-size:18px}#nuke summary::before{content:"\26A0\FE0F  "}
+#nuke p{margin:8px 0}#nuke .nkc{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-weight:700}
+#nuke #nkKeep.del{color:#c92a2a;font-weight:700}
+#nkGo{background:#c92a2a!important;color:#fff;border-color:#7a1010!important}#nkGo:disabled{opacity:.4;cursor:not-allowed}
 #practice{left:2%;bottom:3%;width:min(300px,60%)}
 #edit{right:2%;bottom:3%;width:min(360px,80%)}
 #edit.lft{right:auto;left:2%}
@@ -313,6 +318,15 @@ button{cursor:pointer}
     <details style="margin-top:12px"><summary>Other ways to back up (any browser)</summary>
       <p class="note">Automatic backup folders work in Chrome and Edge. In other browsers, or to move your elves to another computer, save a backup file and load it again later.</p>
       <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    </details>
+    <details id="nuke"><summary>Reset everything</summary>
+      <p><b>This puts the whole noiseometer back to how it was on day one.</b> It wipes every customisation on this computer: sound and elf settings, the class name poster, the weather city, the hiding spots you've moved or reshaped, and the welcome message. It also disconnects the backup folder.</p>
+      <label class="nkc"><input type="checkbox" id="nkElves"> Also delete the elf collection (every elf in the Elf Ledger)</label>
+      <p class="note" id="nkKeep">The elf collection will be kept.</p>
+      <p>Any backup file already in your backup folder is <b>not</b> deleted, so you can still bring things back later. To be extra safe, save a copy first:</p>
+      <div class="row"><button id="nkDown">Download a backup file first</button></div>
+      <label><span>Type <b>RESET</b> in capitals to confirm</span><input type="text" id="nkType" autocomplete="off" spellcheck="false" style="grid-column:1/-1"></label>
+      <div class="row"><button id="nkGo" disabled>Reset everything</button></div>
     </details>
       </section>
     <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button></div>
@@ -863,7 +877,7 @@ function frame(now){
   if (sec !== lastSec) { lastSec = sec;
     const m = d.getMinutes(), hr = d.getHours() % 12 + m / 60;
     $('hH').setAttribute('transform', `rotate(${hr * 30} 50 50)`); $('hM').setAttribute('transform', `rotate(${m * 6 + sec / 10} 50 50)`); $('hS').setAttribute('transform', `rotate(${sec * 6} 50 50)`);
-    $('clockT').textContent = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+    $('clockT').textContent = d.toLocaleTimeString('en-GB', { hour:'numeric', minute:'2-digit', hour12:true });
     const n = d.getDate(), th = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
     $('calM').textContent = d.toLocaleDateString('en-GB', { month:'short' }).toUpperCase();
     $('calD').textContent = n; $('calW').textContent = d.toLocaleDateString('en-GB', { weekday:'short' });
@@ -1020,7 +1034,7 @@ function bkRefresh(){
   if (!canFolder) return bkShow("This browser can't use backup folders. Use Chrome or Edge, or download a backup file below.", 'off');
   if (!bkDir) return bkShow('Backup folder: not set up yet.', 'off');
   if (!bkOK) return bkShow(`Backup folder "${bkDir.name}" needs permission again. Click anywhere, then press Allow.`, 'warn');
-  bkShow(`Backing up to the "${bkDir.name}" folder.` + (bkLast ? ` Last saved at ${bkLast.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })} with ${visited.length} elves.` : ''));
+  bkShow(`Backing up to the "${bkDir.name}" folder.` + (bkLast ? ` Last saved at ${bkLast.toLocaleTimeString('en-GB', { hour:'numeric', minute:'2-digit', hour12:true })} with ${visited.length} elves.` : ''));
 }
 async function bkWrite(){
   if (!bkDir || !bkOK) return;
@@ -1065,6 +1079,17 @@ addEventListener('pointerdown', async () => {
   bkRefresh(); if (bkOK) bkWrite();
 }, true);
 $('bkPick').onclick = bkPick;
+$('nkDown').onclick = () => $('bkDown').click();
+$('nkElves').onchange = () => { const k = $('nkKeep'), d = $('nkElves').checked; k.textContent = d ? 'The elf collection will be deleted too.' : 'The elf collection will be kept.'; k.classList.toggle('del', d); };
+$('nkType').oninput = () => $('nkGo').disabled = $('nkType').value.trim() !== 'RESET';
+$('nkGo').onclick = async () => {
+  if ($('nkType').value.trim() !== 'RESET') return;
+  const keepElves = !$('nkElves').checked;
+  clearTimeout(bkTimer); window.__elfBackup = () => {}; bkDir = null; bkOK = false;
+  try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete('dir'); t.oncomplete = ok; t.onerror = ok; }); } catch(e) {}
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('elfmeter.') && !(keepElves && k === 'elfmeter.visited')) localStorage.removeItem(k); } catch(e) {}
+  $('nkGo').textContent = 'Resetting…'; location.reload();
+};
 $('bkNow').onclick = () => { if (bkDir && bkOK) bkWrite(); else bkPick(); };
 $('bkDown').onclick = () => {
   const a = document.createElement('a'), d = new Date();
