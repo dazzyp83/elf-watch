@@ -75,9 +75,18 @@ button{cursor:pointer}
 @keyframes spk{from{transform:scale(0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(180deg);opacity:0}}
 
 /* clock */
-#clock{position:absolute;left:70.95%;top:36.6%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.6cqh;background:#fff;border:.35cqh solid var(--ink);border-radius:2cqh;padding:.8cqh 1cqh .6cqh;box-shadow:0 .5cqh 0 rgba(0,0,0,.18)}
-#clock svg{width:7.5cqh;height:7.5cqh}
-#clockT{font-size:2.8cqh;white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+#clock{position:absolute;left:71.8%;top:22.2%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.8cqh;background:#fff;border:.35cqh solid var(--ink);border-radius:2cqh;padding:.5cqh 1.3cqh .5cqh .5cqh;box-shadow:0 .5cqh 0 rgba(0,0,0,.18)}
+#clock svg{width:6.4cqh;height:6.4cqh}
+#clockT{font-size:3.4cqh;white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+/* class poster and calendar */
+#poster{position:absolute;left:71.8%;top:36.6%;width:8.6%;height:12.4%;transform:translate(-50%,-50%) rotate(-2.5deg);background:#fffaf0;border:.5cqh solid #c92a2a;outline:.35cqh dashed #2f9e44;outline-offset:-1.1cqh;box-shadow:.4cqh .6cqh 0 rgba(0,0,0,.25);display:grid;place-items:center;padding:1.4cqh 1.2cqh 1cqh;text-align:center;line-height:1;overflow:hidden}
+#poster[hidden]{display:none}
+#poster::before{content:"";position:absolute;top:.4cqh;left:50%;width:1.6cqh;height:1.6cqh;margin-left:-.8cqh;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8787,#c92a2a 60%,#7a1010);box-shadow:0 .2cqh .2cqh rgba(0,0,0,.4)}
+#posterT{color:#1f5f3a;text-wrap:balance;overflow-wrap:anywhere}
+#cal{position:absolute;left:87.14%;top:34.9%;width:2.69%;height:5.6%;display:flex;flex-direction:column;background:#fff;border:.15cqh solid var(--ink);text-align:center;line-height:1;overflow:hidden}
+#cal b{background:#1c8c8c;color:#fff;font-size:1.05cqh;padding:.2cqh 0;letter-spacing:.05em}
+#cal strong{flex:1;display:grid;place-items:center;font-size:2.6cqh}
+#cal small{font-size:.95cqh;padding-bottom:.25cqh}
 /* banner */
 #banner{position:absolute;left:50%;top:13%;transform:translate(-50%,-30cqh);background:#fff;border:.4cqh solid var(--ink);border-radius:2cqh;padding:1cqh 3cqh;font-size:3.6cqh;text-align:center;box-shadow:0 .8cqh 0 rgba(0,0,0,.2);transition:transform .6s cubic-bezier(.3,1.5,.5,1);z-index:5;max-width:70%}
 #banner.on{transform:translate(-50%,0)}
@@ -190,6 +199,8 @@ button{cursor:pointer}
     <div class="line"><span>Next elf</span><div class="pbar"><i id="prog"></i></div><strong id="nextT">1:00</strong></div>
     <div class="meter" id="meter"><i id="fill"></i><b id="thr"></b></div>
   </div>
+  <div id="poster" hidden><span id="posterT"></span></div>
+  <div id="cal"><b id="calM"></b><strong id="calD"></strong><small id="calW"></small></div>
   <div id="clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#c92a2a" stroke-width="7"/><g stroke="#2b2230" stroke-width="3" stroke-linecap="round"><path d="M50 10v7M50 83v7M10 50h7M83 50h7"/></g><path id="hH" d="M50 50V28" stroke="#2b2230" stroke-width="6" stroke-linecap="round"/><path id="hM" d="M50 50V16" stroke="#2b2230" stroke-width="4" stroke-linecap="round"/><path id="hS" d="M50 54V14" stroke="#c92a2a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#2b2230"/></svg><span id="clockT"></span></div>
   <div id="elves"></div>
   <div id="marks" hidden></div>
@@ -224,6 +235,7 @@ button{cursor:pointer}
         <option value="live">Match the local weather</option>
         <option value="snow">Always snowy</option>
       </select></label>
+    <label>Name on the notice board poster<input type="text" id="sPoster" maxlength="40" placeholder="For example Class 4B or Mr Smith's Class" style="grid-column:1/-1"></label>
     <label>Town for the weather<input type="text" id="sTown" placeholder="For example Leeds" style="grid-column:1/-1"></label>
     <div class="row"><button id="bTown">Use this town</button><button id="bLoc">Use my location</button></div>
     <p class="note" id="wxNote">Weather: snowy (default)</p>
@@ -757,6 +769,8 @@ function frame(now){
     $('hH').setAttribute('transform', `rotate(${hr * 30} 50 50)`); $('hM').setAttribute('transform', `rotate(${m * 6 + sec / 10} 50 50)`); $('hS').setAttribute('transform', `rotate(${sec * 6} 50 50)`);
     $('clockT').textContent = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
     const n = d.getDate(), th = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
+    $('calM').textContent = d.toLocaleDateString('en-GB', { month:'short' }).toUpperCase();
+    $('calD').textContent = n; $('calW').textContent = d.toLocaleDateString('en-GB', { weekday:'short' });
     $('date').textContent = `${d.toLocaleDateString('en-GB', { weekday:'long' })} ${n}${th} ${d.toLocaleDateString('en-GB', { month:'long' })} ${d.getFullYear()}`;
   }
   requestAnimationFrame(frame);
@@ -1007,6 +1021,19 @@ $('bLoc').onclick = () => { set.wx = 'live'; $('sWx').value = 'live'; store.set(
 setInterval(loadWeather, 15 * 60 * 1000);
 loadWeather();
 requestAnimationFrame(sky);
+
+function renderPoster(){
+  const t = (set.poster || '').trim(), P = $('poster'), T = $('posterT');
+  P.hidden = !t; if (!t) return;
+  T.textContent = t;
+  let fs = 6.5; T.style.fontSize = fs + 'cqh';
+  while (fs > 1.2 && (T.scrollHeight > P.clientHeight * .78 || T.scrollWidth > P.clientWidth * .86)) { fs -= .2; T.style.fontSize = fs.toFixed(1) + 'cqh'; }
+}
+$('sPoster').value = set.poster || '';
+$('sPoster').oninput = () => { set.poster = $('sPoster').value; store.set('settings', set); renderPoster(); };
+addEventListener('resize', renderPoster);
+document.fonts && document.fonts.ready.then(renderPoster);
+renderPoster();
 
 bindSettings(); placeThr(); 
 requestAnimationFrame(frame);
