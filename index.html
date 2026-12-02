@@ -116,7 +116,15 @@ button{cursor:pointer}
 #bar button,.panel button{min-height:36px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:2px 12px;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #bar button.on{background:#d3f9d8}
 #bar button:focus-visible,.panel :focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
-#bar .go{background:#c92a2a;color:#fff}
+#startW{position:absolute;left:3%;top:5.6%;z-index:11}
+#bStart{position:relative;height:8cqh;padding:0 3.4cqh;border-radius:999px;border:.45cqh solid #f2b705;background:radial-gradient(ellipse at 35% 25%,#7be495,#2f9e44 55%,#1b6b2c);color:#fff;font:700 3.8cqh/1 "Patrick Hand","Comic Sans MS",cursive;white-space:nowrap;cursor:pointer;text-shadow:0 .3cqh 0 rgba(0,0,0,.35);box-shadow:0 0 2.5cqh rgba(120,255,150,.55),0 .6cqh 0 rgba(0,0,0,.3);animation:sglow 1.6s ease-in-out infinite alternate}
+#bStart.go{background:radial-gradient(ellipse at 35% 25%,#ff6b6b,#c92a2a 55%,#8a1414);box-shadow:0 0 2.5cqh rgba(255,200,80,.6),0 .6cqh 0 rgba(0,0,0,.3);animation:hglow 2.2s ease-in-out infinite alternate}
+#bStart:hover{filter:brightness(1.08)}#bStart:active{transform:translateY(.3cqh)}
+#bStart:focus-visible{outline:3px solid #1c7ed6;outline-offset:6px}
+#startW .wire{position:absolute;inset:-1.8cqh;border-radius:999px;border:.35cqh solid #1d4d2b;pointer-events:none}
+#startW .bulb{position:absolute;width:1.5cqh;height:2.1cqh;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 1.4cqh .3cqh var(--c);transform:translate(-50%,-50%) rotate(var(--r)) translateY(1cqh);animation:twk 1.4s ease-in-out infinite alternate;animation-delay:var(--d);pointer-events:none}
+#startW .bulb::before{content:"";position:absolute;left:30%;top:-.6cqh;width:40%;height:.7cqh;background:#2b2230;border-radius:.2cqh}
+@keyframes sglow{to{box-shadow:0 0 4.5cqh rgba(140,255,170,.95),0 .6cqh 0 rgba(0,0,0,.3)}}
 
 /* panels */
 .panel{position:absolute;z-index:20;background:#fffdf7;border:3px solid var(--ink);border-radius:16px;padding:14px 18px;box-shadow:0 8px 0 rgba(0,0,0,.25);font-size:17px;max-height:92%;overflow:auto}
@@ -233,8 +241,8 @@ button{cursor:pointer}
   <div id="marks" hidden></div>
   <div id="banner"></div>
 
+  <div id="startW"><span class="wire"></span><button class="go" id="bStart">▶ Start listening</button></div>
   <div id="bar">
-    <button class="go" id="bStart">▶ Start listening</button>
     <button id="bPractice">Practice mode</button>
     <button id="bSettings">Calibration</button>
     <button id="bBook">Elf register</button>
@@ -962,6 +970,15 @@ $('bEditDone').onclick = () => setEdit(false);
 {
   const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'];
   $('help').insertAdjacentHTML('beforeend', Array.from({length: 14}, (_, i) => `<span class="bulb" style="--a:${i * 360 / 14}deg;--c:${cols[i % cols.length]};--d:${(i % 3) * .45}s"></span>`).join(''));
+}
+{
+  const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'], B = [];
+  const R = 5.8, add = (l, t, th) => B.push([l, t, th]);
+  for (let i = 0; i <= 5; i++) add(`calc(4cqh + (100% - 8cqh) * ${i / 5})`, '-1.8cqh', -90);
+  for (let i = 0; i <= 5; i++) add(`calc(4cqh + (100% - 8cqh) * ${i / 5})`, 'calc(100% + 1.8cqh)', 90);
+  for (const a of [135, 180, 225]) add(`${(4 + R * Math.cos(a * Math.PI / 180)).toFixed(2)}cqh`, `${(4 + R * Math.sin(a * Math.PI / 180)).toFixed(2)}cqh`, a);
+  for (const a of [-45, 0, 45]) add(`calc(100% - 4cqh + ${(R * Math.cos(a * Math.PI / 180)).toFixed(2)}cqh)`, `${(4 + R * Math.sin(a * Math.PI / 180)).toFixed(2)}cqh`, a);
+  $('startW').insertAdjacentHTML('beforeend', B.map(([l, t, th], i) => `<span class="bulb" style="left:${l};top:${t};--r:${th - 90}deg;--c:${cols[i % cols.length]};--d:${(i % 3) * .45}s"></span>`).join(''));
 }
 const openLore = () => {
   if (!$('lore').hidden) return closeLore();
