@@ -756,8 +756,7 @@ function pop(id, opt = {}){
   void el.offsetWidth; el.classList.add('show');
   const stay = opt.test ? 3500 : opt.visitor ? 16000 + Math.random() * 6000 : 8000 + Math.random() * 9000;
   occ.set(si, { id, el, until: performance.now() + stay, visitor: !!opt.visitor });
-  if (opt.visitor) sparkle(sp, e.tier);
-  if (!opt.test) confetti(sp, e.tier, !!opt.visitor);
+  if (opt.visitor) { sparkle(sp, e.tier); confetti(sp, e.tier); }
 }
 function hide(si, fast){
   const o = occ.get(si); if (!o) return;
@@ -768,7 +767,8 @@ function hide(si, fast){
 }
 function hideAll(fast){ for (const k of [...occ.keys()]) hide(k, fast); }
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
-function confetti(sp, tier, big){
+function confetti(sp, tier){
+  const big = true;
   if (calmMotion.matches) return;
   const cols = tier === 'frost' ? ['#4cc9f0','#a5e8ff','#ffffff','#74c0fc','#d0f4ff','#f2b705']
     : tier === 'secret' ? ['#f2b705','#ffd43b','#d62828','#ffffff','#e5383b','#fff3bf']
