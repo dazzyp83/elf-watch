@@ -9,7 +9,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 
 ## Using it
 
-Open `index.html` in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf Ledger** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
+Go to **https://mrdp.co.uk/elftool/**, or open `elftool/index.html` from this repository in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf Ledger** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a city set in Calibration › Classroom. Offline, it snows.
 
 ## Fitting the hiding spots
 
@@ -18,3 +18,11 @@ Open **Calibration › Elves** and press **Edit hiding spots**. Drag a spot's re
 ## Backing up your elves
 
 The collection is saved in the browser, so clearing the browser's cache would lose it. Open **Calibration › Backup** and press **Choose backup folder** (Chrome or Edge) to keep a copy that updates automatically after every new elf. If the elves ever disappear, choose the same folder again to bring them back. In other browsers, use **Download a backup file** and **Load a backup file**.
+
+## Website
+
+The app is published with GitHub Pages at **https://mrdp.co.uk/elftool/** (the `CNAME` file sets the domain). The page at the root of the domain just forwards to `/elftool/`. The website needs HTTPS, because browsers only allow the microphone on secure pages.
+
+## Versions
+
+- **1.0** (December 2026): first full release.
