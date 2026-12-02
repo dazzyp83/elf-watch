@@ -13,7 +13,7 @@ Open `index.html` in a browser (Chrome or Edge work well) and allow microphone a
 
 ## Fitting the hiding spots
 
-Press **Edit hiding spots**. Drag a spot's red dot to move it. For a closer fit, click inside the selected spot's box or on its blue outline to add a point, then drag the white points around corners. The elf can only be seen inside the blue shape. Double-click a point to remove it, or press **Reset shape** to go back to a straight edge.
+Open **Calibration › Elves** and press **Edit hiding spots**. Drag a spot's red dot to move it. For a closer fit, click inside the selected spot's box or on its blue outline to add a point, then drag the white points around corners. The elf can only be seen inside the blue shape. Double-click a point to remove it, or press **Reset shape** to go back to a straight edge.
 
 ## Backing up your elves
 

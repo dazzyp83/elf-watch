@@ -237,7 +237,6 @@ button{cursor:pointer}
     <button class="go" id="bStart">▶ Start listening</button>
     <button id="bPractice">Practice mode</button>
     <button id="bSettings">Calibration</button>
-    <button id="bEdit">Edit hiding spots</button>
     <button id="bBook">Elf register</button>
     <button id="bFull">Full screen</button>
   </div>
@@ -265,6 +264,8 @@ button{cursor:pointer}
     <label>Elf size <span id="vSize"></span><input type="range" id="sSize" min="0.6" max="2" step="0.05"></label>
     <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
     <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
+    <p class="note" style="margin-top:14px">Move where the elves hide, or reshape a hiding spot to fit around furniture.</p>
+    <div class="row" style="margin-top:4px"><button id="bEdit">Edit hiding spots</button></div>
     </section>
     <section class="tab" id="tab-classroom" hidden>
     <label>Name on the notice board poster<input type="text" id="sPoster" maxlength="40" placeholder="For example Class 4B or Mr Smith's Class" style="grid-column:1/-1"></label>
@@ -276,7 +277,6 @@ button{cursor:pointer}
     <label>Town for the weather<input type="text" id="sTown" placeholder="For example Leeds" style="grid-column:1/-1"></label>
     <div class="row"><button id="bTown">Use this town</button><button id="bLoc">Use my location</button></div>
     <p class="note" id="wxNote">Weather: snowy (default)</p>
-    <p class="note">To move where the elves hide, use <b>Edit hiding spots</b> in the top bar.</p>
     </section>
     <section class="tab" id="tab-backup" hidden>
     <p class="bkp">Your elf collection and settings are saved inside this web browser on this computer. That works fine on its own, but if the browser's history or cache is ever cleared (some school IT systems do this automatically), it's <b>bye bye collection of elves!</b></p>
@@ -957,7 +957,7 @@ $('bPractice').onclick = () => {
 };
 $('sPr').oninput = () => $('vPr').textContent = $('sPr').value; $('vPr').textContent = $('sPr').value;
 $('bSettings').onclick = () => { const S = $('settings'); S.hidden = !S.hidden; if (!S.hidden) { showTab('sound'); S.scrollTop = 0; } };
-$('bEdit').onclick = () => setEdit(!editing);
+$('bEdit').onclick = () => { $('settings').hidden = true; setEdit(!editing); };
 $('bEditDone').onclick = () => setEdit(false);
 {
   const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'];
