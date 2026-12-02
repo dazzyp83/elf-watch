@@ -3,13 +3,13 @@
 A browser-based classroom noise meter. Put it up on the whiteboard and the longer the class stays within the target noise level, the more cheeky elves pop out of the nooks and crannies of the classroom to play.
 
 - Up to 100 unique elves, each with their own name and look (size, colour, hair and more)
-- Every new elf is added to the Elf register, a collection of trading cards with stats and special moves (click a card to enlarge it)
+- Every new elf is added to the Elf Ledger, a collection of trading cards with stats and special moves (click a card to enlarge it)
 - Rarer elves turn up the longer the class stays in range: shiny special elves after 5 in a row, and Santa's own elves after 10
-- Elves scurry away with a little sound effect when the class gets too loud, and the register has its own sounds: opening, closing, card shuffles, icy sparkles for special cards and jingle bells for Santa's
+- Elves scurry away with a little sound effect when the class gets too loud, and the Ledger has its own sounds: opening, closing, card shuffles, icy sparkles for special cards and jingle bells for Santa's
 
 ## Using it
 
-Open `index.html` in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf register** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder, and the elf story, Practice mode and Full screen are at the bottom of the Calibration panel. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
+Open `index.html` in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf Ledger** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
 
 ## Fitting the hiding spots
 

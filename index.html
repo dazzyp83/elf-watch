@@ -91,12 +91,18 @@ button{cursor:pointer}
 @keyframes twk{from{opacity:.35;filter:brightness(.7);box-shadow:0 0 .3cqh var(--c)}to{opacity:1;filter:brightness(1.25)}}
 @keyframes hglow{to{box-shadow:0 0 4cqh rgba(255,210,100,.9),0 .6cqh 0 rgba(0,0,0,.3)}}
 @keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
-#lore{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,86%);max-height:88%;padding-top:0;background:#fffaf0;border:4px solid #c92a2a;box-shadow:inset 0 0 0 7px #fffaf0,inset 0 0 0 10px #2f9e44,0 8px 0 rgba(0,0,0,.25);font-size:18px;line-height:1.4}
-#lore h2{position:sticky;top:0;z-index:2;background:#fffaf0;margin:0 -18px 6px;padding:14px 30px 8px;color:#c92a2a;font-size:30px}
-#lore h2 button{background:#c92a2a;color:#fff;font-size:19px;padding:4px 18px}
+#lore{z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,84%);height:88%;max-height:none;padding:2.4cqh 0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:flex;font-size:18px;line-height:1.45;color:#3b2a1a}
+#lore::before,#lore::after{content:"";position:absolute;z-index:3;left:-4%;right:-4%;height:4.8cqh;border-radius:2.4cqh;background:linear-gradient(#a8783e,#f1d9a4 30%,#e2c085 55%,#9a6a34 85%,#6f4a22);box-shadow:0 .6cqh 1cqh rgba(0,0,0,.35),inset 1.2cqh 0 1cqh -0.6cqh rgba(0,0,0,.25),inset -1.2cqh 0 1cqh -.6cqh rgba(0,0,0,.25)}
+#lore::before{top:0}#lore::after{bottom:0;animation:rollD .7s cubic-bezier(.3,.8,.4,1)}
+#lore .paper{position:relative;flex:1;min-height:0;overflow:auto;padding:0 26px 18px;background:linear-gradient(90deg,#d9b778,#f3e0b3 6%,#faf0d4 30%,#fbf2d9 70%,#f3e0b3 94%,#d9b778);box-shadow:0 .8cqh 1.6cqh rgba(0,0,0,.3);animation:unroll .7s cubic-bezier(.3,.8,.4,1)}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rollD{from{bottom:calc(100% - 4.8cqh)}}
+#lore h2{position:sticky;top:0;z-index:2;background:inherit;margin:0 -26px 6px;padding:3.4cqh 34px 8px;color:#8a1c1c;font-size:30px;font-weight:400;font-family:inherit}
+#lore h2 button{background:#8a1c1c;border-color:#4a1010;color:#fff;font-size:19px;padding:4px 18px}
 #lore h3{margin:14px 0 2px;color:#1f5f3a;font-size:22px;font-weight:400}
 #lore p{margin:4px 12px 8px}
-#lore .sig{text-align:right;font-style:italic;color:#7a5a2a}
+#lore .sig{text-align:right;font-style:italic;color:#7a5a2a;padding-bottom:2cqh}
+#book .bkBtns{display:flex;gap:10px}#bLore{background:#f6e7c1;border-color:#7a5a2a}
 /* banner */
 #banner{position:absolute;left:50%;top:13%;transform:translate(-50%,-30cqh);background:#fff;border:.4cqh solid var(--ink);border-radius:2cqh;padding:1cqh 3cqh;font-size:3.6cqh;text-align:center;box-shadow:0 .8cqh 0 rgba(0,0,0,.2);transition:transform .6s cubic-bezier(.3,1.5,.5,1);z-index:5;max-width:70%}
 #banner.on{transform:translate(-50%,0)}
@@ -246,7 +252,7 @@ button{cursor:pointer}
   <div id="banner"></div>
 
   <div id="startW" class="pillW"><span class="wire"></span><button class="go" id="bStart">▶ Start listening</button></div>
-  <div id="regW" class="pillW"><span class="wire"></span><button id="bBook">Elf register</button></div>
+  <div id="regW" class="pillW"><span class="wire"></span><button id="bBook">Elf Ledger</button></div>
 
   <div class="panel" id="settings" hidden>
     <h2>Calibration <button data-close="settings">Close</button></h2>
@@ -263,7 +269,7 @@ button{cursor:pointer}
         <option value="drop">Elves hide and one elf's worth of progress is lost</option>
         <option value="pause">Elves hide, the streak just pauses</option>
       </select></label>
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (elves arriving and running away, the elf register and its cards)</label>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (elves arriving and running away, the Elf Ledger and its cards)</label>
     </section>
     <section class="tab" id="tab-elves" hidden>
     <label>Quiet time for each new elf <span id="vInt"></span><input type="range" id="sInt" min="10" max="300" step="5"></label>
@@ -281,8 +287,8 @@ button{cursor:pointer}
         <option value="live">Match the local weather</option>
         <option value="snow">Always snowy</option>
       </select></label>
-    <label>Town for the weather<input type="text" id="sTown" placeholder="For example Leeds" style="grid-column:1/-1"></label>
-    <div class="row"><button id="bTown">Use this town</button><button id="bLoc">Use my location</button></div>
+    <label>City for the weather<input type="text" id="sTown" placeholder="For example Leeds" style="grid-column:1/-1"></label>
+    <div class="row"><button id="bTown">Use this city</button><button id="bLoc">Use my location</button></div>
     <p class="note" id="wxNote">Weather: snowy (default)</p>
     </section>
     <section class="tab" id="tab-backup" hidden>
@@ -303,7 +309,7 @@ button{cursor:pointer}
       <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     </details>
       </section>
-    <div class="row calx"><button id="bLore">The elf story</button><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button></div>
+    <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button></div>
   </div>
 
   <div class="panel" id="practice" hidden>
@@ -339,25 +345,25 @@ button{cursor:pointer}
   <div id="welcome" role="dialog" aria-labelledby="wTitle" hidden>
     <h3 id="wTitle">Welcome to the Elf Noiseometer!</h3>
     <p>Before the elves arrive, tap the <b>cog</b> in the corner to set up your classroom:</p>
-    <ul><li><b>Sound:</b> choose how loud is too loud.</li><li><b>Classroom:</b> add your class name, and your town for the weather.</li><li><b>Backup:</b> pick a backup folder so your elf collection is safe if the browser is ever cleared.</li></ul>
+    <ul><li><b>Sound:</b> choose how loud is too loud.</li><li><b>Classroom:</b> add your class name, and your city for the weather.</li><li><b>Backup:</b> pick a backup folder so your elf collection is safe if the browser is ever cleared.</li></ul>
     <div class="row"><button id="wLater">Maybe later</button><button class="go" id="wGo">Set up now</button></div>
   </div>
-  <div class="panel" id="lore" hidden>
-    <h2>The secret of the classroom elves <button data-close="lore">Close</button></h2>
+  <div class="panel" id="lore" role="dialog" aria-labelledby="loreT" hidden><div class="paper">
+    <h2 id="loreT">The secret of the classroom elves <button data-close="lore">Close</button></h2>
     <p>Every December, Santa sends one hundred little helpers from the North Pole workshop to look for the calmest, kindest classrooms in the land. When they find one, they sneak inside and hide in the nooks and crannies: behind the bookshelf, inside stockings, under desks, even in the bin!</p>
     <h3>Why the elves love quiet</h3>
     <p>Elves have very long, very pointy ears. They can hear a pencil being sharpened three classrooms away, so a loud noise makes them jump out of their stripy socks. If the noise bar on the whiteboard goes past the line for too long, every elf scurries back into hiding.</p>
     <h3>How to bring them out</h3>
     <p>Keep the noise bar below the line and the elves start to feel safe. <span id="loreInt"></span> The longer your quiet streak lasts, the braver they get, and more elves come out to play at the same time.</p>
-    <h3>The Elf Register</h3>
-    <p>Every time a brand-new elf visits for the very first time, they sign the Elf Register by leaving their own trading card. Each card shows the elf's name, their job in Santa's workshop, their special moves and their Cheekiness, Sneakiness, Sparkle and Kindness. Elves you haven't met yet are a mystery card with a question mark. Can your class fill the whole register with all 100 elves before Christmas?</p>
+    <h3>The Elf Ledger</h3>
+    <p>Every time a brand-new elf visits for the very first time, they sign the Elf Ledger by leaving their own trading card. Each card shows the elf's name, their job in Santa's workshop, their special moves and their Cheekiness, Sneakiness, Sparkle and Kindness. Elves you haven't met yet are a mystery card with a question mark. Can your class fill the whole ledger with all 100 elves before Christmas?</p>
     <h3>Rare elves</h3>
     <p><b>Special elves</b> are made of shimmering frost and only visit classes that can welcome 5 elves in a row without getting too loud. Their cards are shiny!</p>
     <p><b>Santa's own elves</b> wear little red Santa suits and big black boots. They only appear for a class that welcomes 10 elves in a row, and they report back to Santa himself. Their cards are trimmed with gold.</p>
     <p class="sig">Signed, Head Elf of the Department of Peace and Quiet</p>
-  </div>
+  </div></div>
   <div class="panel" id="book" hidden>
-    <h2><span>The elf register <small id="bookCount" style="font-size:18px"></small></span><button data-close="book">Close</button></h2>
+    <h2><span>The Elf Ledger <small id="bookCount" style="font-size:18px"></small></span><span class="bkBtns"><button id="bLore">📜 The elf story</button><button data-close="book">Close</button></span></h2>
     <div id="grid"></div>
   </div>
   <div id="zoom" hidden><button id="zoomX">Close</button><div id="zoomCard"></div></div>
@@ -391,18 +397,18 @@ const DEFAULT_SPOTS = [
   {n:'Stocking on the desk',x:.669,y:.622,d:'up',s:.065},
   {n:'In the bin',x:.802,y:.80,d:'up',s:.1},
   {n:'Cardboard box',x:.75,y:.84,d:'up',s:.11},
-  {n:'Top of the cubbies',x:.19,y:.575,d:'up',s:.09},
-  {n:'Cubbies, right side',x:.207,y:.70,d:'right',s:.11},
+  {n:'Top of the tray unit',x:.19,y:.575,d:'up',s:.09},
+  {n:'Tray unit, right side',x:.207,y:.70,d:'right',s:.11},
   {n:'Under the front desk',x:.318,y:.757,d:'down',s:.1},
-  {n:'Pink backpack',x:.347,y:.815,d:'up',s:.11},
-  {n:'Yellow backpack',x:.383,y:.72,d:'up',s:.1},
-  {n:'Purple backpack',x:.42,y:.655,d:'up',s:.09},
+  {n:'Pink school bag',x:.347,y:.815,d:'up',s:.11},
+  {n:'Yellow school bag',x:.383,y:.72,d:'up',s:.1},
+  {n:'Purple school bag',x:.42,y:.655,d:'up',s:.09},
   {n:'Green tub',x:.423,y:.84,d:'up',s:.12},
   {n:'Purple tub',x:.59,y:.835,d:'up',s:.12},
   {n:'Yellow tray',x:.588,y:.69,d:'up',s:.08},
   {n:'Coat on the chair',x:.51,y:.73,d:'up',s:.1},
   {n:"Teacher's chair",x:.868,y:.555,d:'up',s:.09},
-  {n:'Teal backpack',x:.954,y:.58,d:'up',s:.09},
+  {n:'Teal school bag',x:.954,y:.58,d:'up',s:.09},
   {n:'Books on the low shelf',x:.875,y:.71,d:'up',s:.09},
   {n:'Book rack',x:.065,y:.64,d:'up',s:.1},
   {n:'Top of the window',x:.11,y:.135,d:'down',s:.1},
@@ -412,13 +418,13 @@ const DEFAULT_SPOTS = [
 let spots = store.get('spots2', null) || DEFAULT_SPOTS.map(s => ({...s}));
 
 /* ---------- the 100 elves ---------- */
-const COMMON = ['Jingle','Twinkle','Sprout','Pickle','Cocoa','Buttons','Gumdrop','Nutmeg','Pepper','Ginger','Sugarplum','Holly','Mistletoe','Cinnamon','Sprinkles','Biscuit','Marshmallow','Snickerdoodle','Clementine','Pudding','Figgy','Noodle','Bramble','Juniper','Hazel','Maple','Willow','Robin','Berry','Cranberry','Chestnut','Acorn','Pinecone','Ribbon','Bauble','Tinker','Pippin','Fizzwick','Wiggles','Scamp','Mischief','Muffin','Cupcake','Toffee','Fudge','Pretzel','Waffles','Crumpet','Bumble','Doodle','Flick','Zippy','Skipper','Merry','Carol','Noel','Ivy','Poppy','Daisy','Rosie','Tilly','Milo','Ollie','Teddy','Benji','Archie','Freddie','Lulu','Bea','Mabel','Otis','Hugo','Ziggy','Kiki','Rufus','Percy','Nell','Elfie','Sparky','Tumble','Taffy','Jolly'];
+const COMMON = ['Jingle','Twinkle','Sprout','Pickle','Cocoa','Buttons','Gumdrop','Nutmeg','Pepper','Ginger','Sugarplum','Holly','Mistletoe','Cinnamon','Sprinkles','Biscuit','Marshmallow','Shortbread','Clementine','Pudding','Figgy','Noodle','Bramble','Juniper','Hazel','Maple','Willow','Robin','Berry','Cranberry','Chestnut','Acorn','Pinecone','Ribbon','Bauble','Tinker','Pippin','Fizzwick','Wiggles','Scamp','Mischief','Muffin','Cupcake','Toffee','Fudge','Pretzel','Waffles','Crumpet','Bumble','Doodle','Flick','Zippy','Skipper','Merry','Carol','Noel','Ivy','Poppy','Daisy','Rosie','Tilly','Milo','Ollie','Teddy','Benji','Archie','Freddie','Lulu','Bea','Mabel','Otis','Hugo','Ziggy','Kiki','Rufus','Percy','Nell','Elfie','Sparky','Tumble','Taffy','Jolly'];
 const FROST = ['Frostine','Icicle','Glacier Gus','Snowdrop','Crystal','Blizzard Bo','Flurry','Sleet','Polaris','Shiver','Aurora','Frosty Finn'];
 const SECRET = ['Kris Kringlet','Little Nick','Rudy Roundtum','Sir Chimney','Ho-Ho Hattie','Belly Bert'];
-const JOBS = ['Toy tester','Ribbon curler','Sleigh polisher','Cookie taster','Reindeer brusher','Present wrapper','Bell tuner','Snow-globe shaker','Map reader','List checker','Teddy stitcher','Jigsaw builder','Paint dabber','Candy-cane striper','Stocking darner','Bauble buffer','Gingerbread architect','Tinsel untangler'];
+const JOBS = ['Toy tester','Ribbon curler','Sleigh polisher','Biscuit taster','Reindeer brusher','Present wrapper','Bell tuner','Snow-globe shaker','Map reader','List checker','Teddy stitcher','Jigsaw builder','Paint dabber','Candy-cane striper','Stocking darner','Bauble buffer','Gingerbread architect','Tinsel untangler'];
 const FROST_JOBS = ['Icicle sculptor','Snowflake designer','Frost painter','Northern-lights keeper','Snow-cloud shepherd','Igloo builder'];
 const SECRET_JOBS = ['Keeper of the secret list','Chimney scout','Midnight route planner','Sleigh-bell silencer','Kindness inspector','Present-sack packer'];
-const LOVES = ['hot cocoa','marshmallows','jigsaws','snowball fights','quiet reading','sticker charts','gingerbread','tidy desks','glitter','counting stars','spelling','sledging','knock-knock jokes','origami','dancing','times tables','sharpened pencils','fairy lights','board games','mince pies'];
+const LOVES = ['hot chocolate','marshmallows','jigsaws','snowball fights','quiet reading','sticker charts','gingerbread','tidy desks','glitter','counting stars','spelling','sledging','knock-knock jokes','origami','dancing','times tables','sharpened pencils','fairy lights','board games','mince pies'];
 
 const MOVES = [['Sneaky Peek','Pops out from behind something when nobody is looking.'],['Tinsel Twirl','Spins so fast that everyone nearby gets glittery.'],['Giggle Fit','Makes the whole class try very hard not to laugh.'],['Shelf Leap','Jumps from shelf to shelf without a sound.'],['Sock Swap','Swaps all the odd socks in the lost-property box.'],['Hide and Squeak','Hides somewhere silly and squeaks once.'],['Pencil Pinch','Borrows a pencil and returns it perfectly sharpened.'],['Paper-Chain Dash','Races along a paper chain like a tightrope.'],['Biscuit-Tin Nap','Falls fast asleep in the biscuit tin.'],['Jingle Jog','Jogs around the room with tiny jingling bells.'],['Glue-Stick Stick','Sticks googly eyes on anything left lying around.'],['Book Fort','Builds a fort out of reading books in seconds.']];
 const FROST_MOVES = [['Frost Glint','Draws sparkly frost patterns on the windows.'],['Snowflake Shower','Makes a tiny snowfall over one lucky desk.'],['Icicle Slide','Slides down the curtains on a trail of ice.'],['Chilly Hush','A cool breeze that makes everyone whisper.'],['Aurora Glow','Lights up the room in shimmering colours.']];
@@ -466,7 +472,7 @@ COMMON.concat(FROST, SECRET).forEach((name, i) => {
   const m1 = qp(MOVES); let m2 = qp(pool); while (m2 === m1) m2 = qp(pool);
   e.moves = [[...m1, qi(10, 40)], [...m2, qi(tier === 'common' ? 30 : 60, tier === 'common' ? 70 : 120)]];
   e.cm = Math.round(e.scale * 30);
-  e.spot = qp(['the book corner','the cupboard','the coat pegs','the recycling bin','the teacher\'s desk','a pencil pot','the window sill','a backpack','the lost-property box','the tidy tray']);
+  e.spot = qp(['the book corner','the cupboard','the coat pegs','the recycling bin','the teacher\'s desk','a pencil pot','the window sill','a school bag','the lost-property box','the tidy tray']);
   ELVES.push(e);
 });
 
@@ -993,7 +999,7 @@ const openLore = () => {
   if (!$('lore').hidden) return closeLore();
   const m = Math.round(set.int / 60), s = set.int;
   $('loreInt').textContent = `After ${s < 60 ? s + ' seconds' : m === 1 ? 'one minute' : m + ' minutes'} of calm, a new elf will peek out to say hello.`;
-  $('lore').hidden = false; sfx.open();
+  $('lore').hidden = false; $('lore').firstElementChild.scrollTop = 0; sfx.open();
 };
 /* ---------- backups ---------- */
 const BK_FILE = 'elf-noiseometer-backup.json';
@@ -1076,12 +1082,12 @@ document.querySelectorAll('#settings [data-tab]').forEach(b => b.onclick = () =>
 bkInit();
 
 const closeLore = () => { if ($('lore').hidden) return; $('lore').hidden = true; sfx.close(); };
-$('bLore').onclick = () => { $('settings').hidden = true; openLore(); };
+$('bLore').onclick = () => openLore();
 stage.addEventListener('pointerdown', ev => { if (!$('lore').hidden && !ev.target.closest('#lore, #bLore')) closeLore(); });
 const openBook = () => { if (!$('book').hidden) return closeBook(); renderBook(); $('book').hidden = false; sfx.open(); };
 stage.addEventListener('pointerdown', ev => {
   if ($('book').hidden || !$('zoom').hidden) return;
-  if (ev.target.closest('#book, #bBook')) return;
+  if (ev.target.closest('#book, #bBook, #lore')) return;
   closeBook();
 });
 const closeBook = () => { if ($('book').hidden) return; closeCard(); $('book').hidden = true; sfx.close(); };
@@ -1097,7 +1103,7 @@ $('bReset').onclick = () => {
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
-  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } closeBook(); closeLore(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
+  if (e.key === 'Escape') { if (!$('zoom').hidden) { closeCard(); return; } if (!$('lore').hidden) { closeLore(); return; } closeBook(); closeLore(); for (const p of ['settings','practice']) $(p).hidden = true; if (editing) setEdit(false); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 const wake = () => {};
@@ -1187,10 +1193,10 @@ async function loadWeather(){
   } catch(e) { snowy(`Couldn't reach the weather service, so it's snowing for now. I'll try again in 15 minutes.`); }
 }
 function askLocation(user){
-  if (!navigator.geolocation) return snowy('Weather: type your town above to match the local weather. Snowy for now.');
+  if (!navigator.geolocation) return snowy('Weather: type your city above to match the local weather. Snowy for now.');
   navigator.geolocation.getCurrentPosition(p => {
     set.place = { name:'your area', lat:+p.coords.latitude.toFixed(2), lon:+p.coords.longitude.toFixed(2) }; store.set('settings', set); loadWeather();
-  }, () => snowy(user ? "Location is blocked on this computer. Type your town above instead." : 'Weather: type your town above to match the local weather. Snowy for now.'), { timeout: 10000, maximumAge: 3600000 });
+  }, () => snowy(user ? "Location is blocked on this computer. Type your city above instead." : 'Weather: type your city above to match the local weather. Snowy for now.'), { timeout: 10000, maximumAge: 3600000 });
 }
 $('sWx').value = set.wx || 'live';
 $('sWx').onchange = () => { set.wx = $('sWx').value; store.set('settings', set); loadWeather(); };
@@ -1200,10 +1206,10 @@ $('bTown').onclick = async () => {
   $('wxNote').textContent = 'Looking up ' + q + '…';
   try {
     const d = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(q));
-    const r = d.results && d.results[0]; if (!r) { $('wxNote').textContent = `Couldn't find "${q}". Try a nearby bigger town.`; return; }
+    const r = d.results && d.results[0]; if (!r) { $('wxNote').textContent = `Couldn't find "${q}". Try a nearby city.`; return; }
     set.place = { name: r.name + (r.admin1 ? ', ' + r.admin1 : ''), lat: +(+r.latitude).toFixed(2), lon: +(+r.longitude).toFixed(2) };
     set.wx = 'live'; $('sWx').value = 'live'; $('sTown').value = set.place.name; store.set('settings', set); loadWeather();
-  } catch(e) { $('wxNote').textContent = "Couldn't reach the town finder. Check the internet connection."; }
+  } catch(e) { $('wxNote').textContent = "Couldn't reach the city finder. Check the internet connection."; }
 };
 $('bLoc').onclick = () => { set.wx = 'live'; $('sWx').value = 'live'; store.set('settings', set); askLocation(true); };
 setInterval(loadWeather, 15 * 60 * 1000);
