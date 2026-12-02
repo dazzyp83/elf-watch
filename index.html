@@ -92,6 +92,7 @@ button{cursor:pointer}
 @keyframes hglow{to{box-shadow:0 0 4cqh rgba(255,210,100,.9),0 .6cqh 0 rgba(0,0,0,.3)}}
 @keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 #lore{z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,84%);height:88%;max-height:none;padding:2.4cqh 0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:flex;font-size:18px;line-height:1.45;color:#3b2a1a}
+#lore[hidden]{display:none}
 #lore::before,#lore::after{content:"";position:absolute;z-index:3;left:-4%;right:-4%;height:4.8cqh;border-radius:2.4cqh;background:linear-gradient(#a8783e,#f1d9a4 30%,#e2c085 55%,#9a6a34 85%,#6f4a22);box-shadow:0 .6cqh 1cqh rgba(0,0,0,.35),inset 1.2cqh 0 1cqh -0.6cqh rgba(0,0,0,.25),inset -1.2cqh 0 1cqh -.6cqh rgba(0,0,0,.25)}
 #lore::before{top:0}#lore::after{bottom:0;animation:rollD .7s cubic-bezier(.3,.8,.4,1)}
 #lore .paper{position:relative;flex:1;min-height:0;overflow:auto;padding:0 26px 18px;background:linear-gradient(90deg,#d9b778,#f3e0b3 6%,#faf0d4 30%,#fbf2d9 70%,#f3e0b3 94%,#d9b778);box-shadow:0 .8cqh 1.6cqh rgba(0,0,0,.3);animation:unroll .7s cubic-bezier(.3,.8,.4,1)}
