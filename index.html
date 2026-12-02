@@ -158,6 +158,11 @@ button{cursor:pointer}
 .panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel .note{font-size:15px;opacity:.8;margin:6px 0}
 #settings{right:2%;top:7%;width:min(460px,92%);padding-top:0}
+#calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
+#calMeter{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
+#calFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .1s linear}
+#calLine{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--ink)}
+#calBox .go{background:#2f9e44;color:#fff}#calBox .go.on{background:#d3f9d8;color:var(--ink)}
 #settings h2{position:sticky;top:0;z-index:3;background:#fffdf7;margin:0 -18px 0;padding:12px 18px 8px}
 .tabs{position:sticky;top:52px;z-index:3;background:#fffdf7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 -18px 6px;padding:2px 18px 10px;border-bottom:2px solid #eadfca}
 .panel .tabs button{padding:2px 6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
@@ -277,6 +282,11 @@ button{cursor:pointer}
       <button role="tab" data-tab="sound" aria-selected="true">Sound</button><button role="tab" data-tab="elves">Elves</button><button role="tab" data-tab="classroom">Classroom</button><button role="tab" data-tab="backup">Backup</button>
     </div>
     <section class="tab" id="tab-sound">
+    <div id="calBox">
+      <p><b>New room or new class?</b> Press <b>Test the microphone</b> and let the class work as normal. Move the noise limit so the bar stays just under the line while they're working quietly, and goes over it when it gets too loud.</p>
+      <div id="calMeter" aria-hidden="true"><i id="calFill"></i><b id="calLine"></b></div>
+      <div class="row"><button class="go" id="calGo">Test the microphone</button><button data-close="settings">Keep these settings</button></div>
+    </div>
     <label>Noise limit <span id="vThr"></span><input type="range" id="sThr" min="5" max="95"></label>
     <label>Microphone sensitivity <span id="vSens"></span><input type="range" id="sSens" min="-25" max="25"></label>
     <label>Noise allowed before elves hide <span id="vGrace"></span><input type="range" id="sGrace" min="0.5" max="6" step="0.5"></label>
@@ -907,6 +917,10 @@ function frame(now){
   const fill = $('fill');
   fill.style.width = level.toFixed(1) + '%';
   fill.style.background = loud ? 'var(--bad)' : level > set.thr - 8 ? 'var(--warn)' : 'var(--ok)';
+  if (!$('settings').hidden) {
+    $('calFill').style.width = level.toFixed(1) + '%'; $('calFill').style.background = fill.style.background; $('calLine').style.left = set.thr + '%';
+    const g = $('calGo'), on = listening || practice; g.classList.toggle('on', on); g.textContent = on ? 'Listening… adjust the limit below' : 'Test the microphone';
+  }
   $('streak').textContent = fmt(calm);
   $('prog').style.width = (prog / set.int * 100).toFixed(1) + '%';
   $('nextT').textContent = fmt(set.int - prog);
@@ -1049,7 +1063,16 @@ $('bEditDone').onclick = () => setEdit(false);
 { const cols = ['#ff4d4d','#ffd43b','#51cf66','#4dabf7','#f783ac','#ff922b'], n = 12;
   $('setW').insertAdjacentHTML('beforeend', Array.from({length: n}, (_, i) => { const a = i / n * 360, r = a * Math.PI / 180; return `<span class="bulb" style="left:calc(50% + ${(5.65 * Math.cos(r)).toFixed(2)}cqh);top:calc(50% + ${(5.65 * Math.sin(r)).toFixed(2)}cqh);--r:${a - 90}deg;--c:${cols[(i + 4) % cols.length]};--d:${(i % 3) * .45}s"></span>`; }).join('')); }
 const welcomeDone = () => { $('welcome').hidden = true; $('setW').classList.remove('hint'); try { localStorage.setItem('elfmeter.welcomed', '1'); } catch(e) {} };
-if (!localStorage.getItem('elfmeter.welcomed')) { $('welcome').hidden = false; $('setW').classList.add('hint'); }
+{
+  // every visit opens on sound calibration; on a first visit the welcome tip follows once it is closed
+  const S = $('settings'), firstVisit = !localStorage.getItem('elfmeter.welcomed');
+  S.hidden = false; showTab('sound'); S.scrollTop = 0;
+  if (firstVisit) {
+    const mo = new MutationObserver(() => { if (S.hidden) { mo.disconnect(); if (!localStorage.getItem('elfmeter.welcomed')) { $('welcome').hidden = false; $('setW').classList.add('hint'); } } });
+    mo.observe(S, { attributes: true, attributeFilter: ['hidden'] });
+  }
+}
+$('calGo').onclick = () => { if (!listening && !practice) $('bStart').click(); };
 $('wLater').onclick = welcomeDone;
 $('wGo').onclick = () => { welcomeDone(); $('bSettings').click(); };
 const openLore = () => {
