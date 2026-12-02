@@ -9,7 +9,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 
 ## Using it
 
-Open `index.html` in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf register** is in the top right, and everything else (the elf story, Calibration, Practice mode, Full screen) is in the **Elf HQ** button in the bottom right. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
+Open `index.html` in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf register** is in the top right, and **Calibration** is in the bottom right, and the elf story, Practice mode and Full screen are at the bottom of the Calibration panel. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Calibration › Classroom. Offline, it snows.
 
 ## Fitting the hiding spots
 
