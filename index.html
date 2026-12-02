@@ -1,12 +1,359 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elf Watch</title>
-<meta http-equiv="refresh" content="0; url=elf-watch/">
-<link rel="canonical" href="elf-watch/">
-<style>body{font:20px/1.5 system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;background:#1d1620;color:#fff}a{color:#ffd43b}</style>
+<title>mrdp.co.uk · Under construction</title>
+<meta name="description" content="mrdp.co.uk is under construction. The builders are hard at work.">
+<link rel="preload" as="image" href="assets/home/backdrop.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b1a10;
+    --sign: #c9e04a;
+    --sign-dark: #93a92a;
+    --cream: #fff6de;
+    --accent: #ffb020;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #1c130d;
+    color: var(--cream);
+    font-family: Nunito, system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  /* The stage keeps the backdrop's shape and covers the window, so the
+     walking paths always line up with the art. */
+  #stage {
+    position: absolute;
+    left: 50%; top: 50%;
+    aspect-ratio: 2752 / 1536;
+    width: max(100vw, calc(100vh * 2752 / 1536));
+    transform: translate(-50%, -50%);
+    background: url(assets/home/backdrop.jpg) center / 100% 100% no-repeat;
+    background-image: image-set(url(assets/home/backdrop.webp) type("image/webp"), url(assets/home/backdrop.jpg) type("image/jpeg"));
+  }
+  #debug { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .glow {
+    position: absolute;
+    width: 6%; aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--c) 0%, transparent 65%);
+    mix-blend-mode: screen;
+    animation: pulse 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
+
+  /* A builder is drawn at its natural 204 × 443 size, then scaled and
+     flipped with a transform whose origin sits between its feet. */
+  .builder {
+    position: absolute; left: 0; top: 0;
+    width: 204px; height: 443px;
+    transform-origin: 102px 443px;
+    cursor: pointer;
+    will-change: transform;
+  }
+  .builder img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
+  .builder .body { left: 0; top: 0; width: 204px; height: 362px; transform-origin: 102px 443px; }
+  .builder .leg { top: 350px; width: 122px; height: 93px; transform-origin: 46px 4px; }
+  .builder .leg.back { left: 44px; filter: brightness(.78); }
+  .builder .leg.front { left: 54px; }
+  .builder.tint-a .body, .builder.tint-a .leg { filter: hue-rotate(-12deg) saturate(1.1); }
+  .builder.tint-a .leg.back { filter: hue-rotate(-12deg) saturate(1.1) brightness(.78); }
+  .builder.tint-b .body, .builder.tint-b .leg { filter: hue-rotate(14deg); }
+  .builder.tint-b .leg.back { filter: hue-rotate(14deg) brightness(.78); }
+
+  .cart { position: absolute; left: 160px; top: 200px; width: 320px; height: 243px; overflow: visible; }
+  .cart .wheel { transform-box: fill-box; transform-origin: center; }
+
+  .bubble {
+    position: absolute; left: 0; top: 0;
+    padding: .45em .8em;
+    background: var(--cream); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 14px;
+    font-weight: 800; font-size: clamp(13px, 1.4vw, 18px);
+    white-space: nowrap;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -11px;
+    border: 9px solid transparent; border-top-color: var(--ink); border-bottom: 0;
+    transform: translateX(-50%);
+  }
+  .bubble.show { opacity: 1; }
+
+  /* The sign */
+  .sign {
+    position: fixed;
+    left: 50%; top: clamp(12px, 3vh, 36px);
+    transform: translateX(-50%);
+    width: min(440px, calc(100vw - 32px));
+    padding: clamp(14px, 1.8vw, 20px) clamp(16px, 2.4vw, 26px);
+    text-align: center;
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 22px, rgba(0,0,0,.06) 22px 44px),
+      var(--sign);
+    color: var(--ink);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 6px 0 var(--sign-dark), 0 14px 34px rgba(0,0,0,.55);
+    z-index: 10;
+    animation: sway 6s ease-in-out infinite;
+    transform-origin: 50% -40px;
+  }
+  @keyframes sway { 0%, 100% { transform: translateX(-50%) rotate(-1deg); } 50% { transform: translateX(-50%) rotate(1deg); } }
+  .sign::before, .sign::after {
+    content: ""; position: absolute; top: -40px; width: 4px; height: 40px; background: var(--ink);
+  }
+  .sign::before { left: 22%; }
+  .sign::after { right: 22%; }
+  .tape {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 3px 14px;
+    font-size: clamp(11px, 1.2vw, 13px);
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    background: repeating-linear-gradient(-45deg, #ffd21f 0 12px, var(--ink) 12px 24px);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+  }
+  .tape span { background: #ffd21f; padding: 0 8px; }
+  h1 {
+    margin: 0;
+    font-family: "Luckiest Guy", Nunito, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: clamp(28px, 3.2vw, 42px);
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+  .sign p { margin: 8px 0 14px; font-size: clamp(14px, 1.3vw, 16px); line-height: 1.4; }
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: clamp(14px, 1.3vw, 17px);
+    text-decoration: none;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+  .foot {
+    position: fixed; right: 12px; bottom: 10px; z-index: 10;
+    font-size: 13px; color: rgba(255,246,222,.75);
+    text-shadow: 0 1px 3px #000;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sign, .glow { animation: none; }
+  }
+</style>
 </head>
-<body><p>Taking you to the <a href="elf-watch/">Elf Watch</a>…</p></body>
+<body>
+<div id="stage" aria-hidden="true"></div>
+
+<main class="sign">
+  <div class="tape"><span>Hard hats on</span></div>
+  <h1>Under construction</h1>
+  <p>Something new is being built here. The builders are working as fast as their boots will carry them, so pop back soon!</p>
+  <a class="btn" href="elf-watch/">Go to Elf Watch &rarr;</a>
+</main>
+
+<div class="foot">Tap a builder to say hello</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const debug = new URLSearchParams(location.search).has('debug');
+
+  // Points are in the backdrop's own pixels (2000 × 1116 reference size);
+  // h is how tall a builder stands there, as a fraction of the backdrop height.
+  const W = 2000, H = 1116;
+  const PATHS = [
+    { name: 'right bridge',   h: .062, pts: [[1525, 366], [1765, 372]] },
+    { name: 'left walkway',   h: .060, pts: [[125, 420], [350, 352]] },
+    { name: 'stream bridge',  h: .075, pts: [[935, 782], [975, 790], [1080, 792], [1140, 790]] },
+    { name: 'middle floor',   h: .095, pts: [[600, 905], [760, 930], [905, 960], [1140, 958], [1200, 965]] },
+    { name: 'by the crane',   h: .085, pts: [[1165, 818], [1320, 842]] },
+    { name: 'front right',    h: .125, pts: [[1060, 1088], [1250, 1080], [1440, 1092]] },
+    { name: 'right walkway',  h: .095, pts: [[1650, 990], [1800, 935], [1960, 880]] },
+    { name: 'front floor',    h: .125, pts: [[330, 1070], [500, 1062], [680, 1085]] },
+  ];
+
+  // Which builders go where. cart: pushes a trolley.
+  const CREW = [
+    { path: 0, cart: false, speed: 45, tint: 'tint-a' },
+    { path: 1, cart: false, speed: 40, tint: 'tint-b' },
+    { path: 2, cart: false, speed: 50, tint: '' },
+    { path: 3, cart: true,  speed: 60, tint: 'tint-a' },
+    { path: 3, cart: false, speed: 75, tint: 'tint-b', start: .7 },
+    { path: 4, cart: false, speed: 40, tint: '' },
+    { path: 5, cart: true,  speed: 50, tint: 'tint-b' },
+    { path: 6, cart: false, speed: 65, tint: 'tint-a' },
+    { path: 7, cart: true,  speed: 60, tint: '' },
+  ];
+
+  const SAYINGS = [
+    'Mind your head!', 'Nearly done!', 'Tea break yet?', 'Who moved my spanner?',
+    'Measure twice, cut once!', 'Hello there!', 'Lovely bit of scaffolding, this.',
+    'Back to work!', 'Watch your step!', 'Just one more plank…'
+  ];
+
+  const CART_SVG = `
+    <svg class="cart" viewBox="0 0 250 190" aria-hidden="true">
+      <g stroke="#2b1a10" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-40 92 L20 96" fill="none"/>
+        <rect x="60" y="64" width="38" height="34" rx="4" fill="#8c95a0" transform="rotate(-12 79 81)"/>
+        <rect x="104" y="58" width="44" height="30" rx="4" fill="#9a6b3f"/>
+        <rect x="140" y="62" width="40" height="34" rx="4" fill="#b07a46" transform="rotate(10 160 79)"/>
+        <path d="M20 86 L230 86 L214 158 L36 158 Z" fill="#c9e04a"/>
+        <path d="M30 112 L222 112" fill="none" stroke-width="5"/>
+        <path d="M78 88 L78 156 M126 88 L126 156 M174 88 L174 156" fill="none" stroke-width="5"/>
+        <g class="wheel"><circle cx="72" cy="166" r="20" fill="#3c3a36"/><circle cx="72" cy="166" r="6" fill="#c9e04a" stroke-width="4"/><path d="M72 148 L72 160" stroke="#c9e04a" stroke-width="4"/></g>
+        <g class="wheel"><circle cx="182" cy="166" r="20" fill="#3c3a36"/><circle cx="182" cy="166" r="6" fill="#c9e04a" stroke-width="4"/><path d="M182 148 L182 160" stroke="#c9e04a" stroke-width="4"/></g>
+      </g>
+    </svg>`;
+
+  // Glowing crystals and lanterns in the backdrop.
+  [[1322, 118, '#7ff5e0'], [1918, 330, '#ffb347'], [1372, 695, '#ffd45e'],
+   [1852, 625, '#9ff0ff'], [222, 478, '#ffb347'], [646, 618, '#ffb347']].forEach(([x, y, c], i) => {
+    const g = document.createElement('div');
+    g.className = 'glow';
+    g.style.left = (x / W * 100) + '%';
+    g.style.top = (y / H * 100) + '%';
+    g.style.setProperty('--c', c);
+    g.style.animationDelay = (-i * 0.9) + 's';
+    stage.appendChild(g);
+  });
+
+  // Measure each path once.
+  PATHS.forEach(p => {
+    p.seg = []; p.len = 0;
+    for (let i = 1; i < p.pts.length; i++) {
+      const [x1, y1] = p.pts[i - 1], [x2, y2] = p.pts[i];
+      const l = Math.hypot(x2 - x1, y2 - y1);
+      p.seg.push(l); p.len += l;
+    }
+  });
+  function pointAt(p, d) {
+    for (let i = 0; i < p.seg.length; i++) {
+      if (d <= p.seg[i] || i === p.seg.length - 1) {
+        const t = Math.min(1, Math.max(0, d / p.seg[i]));
+        const [x1, y1] = p.pts[i], [x2, y2] = p.pts[i + 1];
+        return [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t];
+      }
+      d -= p.seg[i];
+    }
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  stage.appendChild(bubble);
+  let bubbleFor = null, bubbleUntil = 0;
+
+  const builders = CREW.map((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'builder ' + c.tint;
+    el.innerHTML = `
+      <img class="leg back" src="assets/home/builder-leg.webp" alt="">
+      ${c.cart ? CART_SVG : ''}
+      <img class="leg front" src="assets/home/builder-leg.webp" alt="">
+      <img class="body" src="assets/home/builder-body.webp" alt="">`;
+    stage.appendChild(el);
+    const p = PATHS[c.path];
+    const b = {
+      el, p, cart: c.cart, speed: c.speed * (0.9 + Math.random() * 0.2),
+      d: p.len * (c.start ?? Math.random()), dir: Math.random() < .5 ? 1 : -1,
+      phase: Math.random() * 6, rest: 0, jump: 0,
+      body: el.querySelector('.body'),
+      back: el.querySelector('.leg.back'),
+      front: el.querySelector('.leg.front'),
+      wheels: [...el.querySelectorAll('.wheel')],
+    };
+    el.addEventListener('click', () => {
+      b.jump = 1;
+      bubble.textContent = SAYINGS[Math.floor(Math.random() * SAYINGS.length)];
+      bubble.classList.add('show');
+      bubbleFor = b; bubbleUntil = performance.now() + 2600;
+    });
+    return b;
+  });
+
+  if (debug) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'debug';
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = PATHS.map(p => `<polyline points="${p.pts.join(' ')}" fill="none" stroke="red" stroke-width="4"/>`).join('');
+    stage.appendChild(svg);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const k = sw / W; // reference pixels → screen pixels
+
+    for (const b of builders) {
+      let moving = false;
+      if (b.rest > 0) {
+        b.rest -= dt;
+        if (b.rest <= 0) b.dir *= -1;
+      } else if (!reduce) {
+        b.d += b.dir * b.speed * dt;
+        moving = true;
+        if (b.d >= b.p.len || b.d <= 0) {
+          b.d = Math.min(b.p.len, Math.max(0, b.d));
+          b.rest = 1 + Math.random() * 2.5;
+        }
+      }
+      if (moving) b.phase += b.speed * dt * 0.11;
+      if (b.jump > 0) b.jump = Math.max(0, b.jump - dt * 1.8);
+
+      const [x, y] = pointAt(b.p, b.d);
+      const s = (b.p.h * sh) / 443;
+      const swing = moving ? Math.sin(b.phase) : 0;
+      const bob = moving ? -Math.abs(Math.cos(b.phase)) * 10 : Math.sin(now / 400 + b.phase) * 2;
+      const hop = -Math.sin(b.jump * Math.PI) * 120;
+
+      b.el.style.transform =
+        `translate(${x * k - 102}px, ${y * k - 443}px) scale(${s * b.dir}, ${s}) translateY(${hop}px)`;
+      b.el.style.zIndex = Math.round(y);
+      b.body.style.transform = `translateY(${bob}px) rotate(${moving ? 3 + swing * 1.5 : 0}deg)`;
+      b.front.style.transform = `rotate(${swing * 28}deg)`;
+      b.back.style.transform = `rotate(${-swing * 28}deg)`;
+      for (const w of b.wheels) w.style.transform = `rotate(${b.d * 4}deg)`;
+
+      if (bubbleFor === b) {
+        bubble.style.left = (x * k) + 'px';
+        bubble.style.top = (y * k - (b.p.h * sh) * 1.08 + hop * s) + 'px';
+        bubble.style.zIndex = 2000;
+      }
+    }
+    if (bubbleFor && now > bubbleUntil) { bubble.classList.remove('show'); bubbleFor = null; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
 </html>
