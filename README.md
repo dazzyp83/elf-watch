@@ -9,7 +9,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 
 ## Using it
 
-Open `index.html` in a browser (Chrome or Edge work well) and allow microphone access when asked. It runs entirely in the browser; no audio is recorded or sent anywhere.
+Open `index.html` in a browser (Chrome or Edge work well) and allow microphone access when asked. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a town set in Settings. Offline, it snows.
 
 ## Fitting the hiding spots
 
