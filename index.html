@@ -105,7 +105,9 @@ button{cursor:pointer}
 #edit{right:2%;bottom:3%;width:min(360px,80%)}
 #edit.lft{right:auto;left:2%}
 #edit textarea{width:100%;height:80px;font-family:monospace;font-size:13px}
-#book{inset:5% 6%}
+#book{inset:5% 6%;padding-top:0}
+#book h2{position:sticky;top:0;z-index:5;background:#fffdf7;margin:0 -18px 8px;padding:12px 18px 10px;border-bottom:2px solid #eadfca}
+#book h2 button{background:#c92a2a;color:#fff;font-size:19px;padding:4px 18px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:4px}
 .tc{--f:#1f7a4c;--p:#fff8e7;--s:#cdeccf;display:block;position:relative;aspect-ratio:63/88;container-type:inline-size;padding:0;cursor:pointer;border:0;background:none;font:inherit;color:var(--ink);text-align:left;width:100%;transition:transform .2s;border-radius:12px}
 .tc-f{isolation:isolate;position:relative;height:100%;border-radius:5cqw;padding:3.2cqw;background:var(--f);box-shadow:0 1.5cqw 0 rgba(0,0,0,.25);overflow:hidden}
@@ -859,6 +861,11 @@ $('bSettings').onclick = () => $('settings').hidden = !$('settings').hidden;
 $('bEdit').onclick = () => setEdit(!editing);
 $('bEditDone').onclick = () => setEdit(false);
 const openBook = () => { if (!$('book').hidden) return closeBook(); renderBook(); $('book').hidden = false; sfx.open(); };
+stage.addEventListener('pointerdown', ev => {
+  if ($('book').hidden || !$('zoom').hidden) return;
+  if (ev.target.closest('#book, #bBook')) return;
+  closeBook();
+});
 const closeBook = () => { if ($('book').hidden) return; closeCard(); $('book').hidden = true; sfx.close(); };
 $('bBook').onclick = openBook;
 $('bFull').onclick = () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); };
