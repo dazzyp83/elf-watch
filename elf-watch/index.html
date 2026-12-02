@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="version" content="1.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elf Noiseometer</title>
+<title>Elf Watch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
@@ -322,7 +322,7 @@ button{cursor:pointer}
       <div class="row"><button id="bkDown">Download a backup file</button><button id="bkLoad">Load a backup file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     </details>
     <details id="nuke"><summary>Reset everything</summary>
-      <p><b>This puts the whole noiseometer back to how it was on day one.</b> It wipes every customisation on this computer: sound and elf settings, the class name poster, the weather city, the hiding spots you've moved or reshaped, and the welcome message. It also disconnects the backup folder.</p>
+      <p><b>This puts the whole of Elf Watch back to how it was on day one.</b> It wipes every customisation on this computer: sound and elf settings, the class name poster, the weather city, the hiding spots you've moved or reshaped, and the welcome message. It also disconnects the backup folder.</p>
       <label class="nkc"><input type="checkbox" id="nkElves"> Also delete the elf collection (every elf in the Elf Ledger)</label>
       <p class="note" id="nkKeep">The elf collection will be kept.</p>
       <p>Any backup file already in your backup folder is <b>not</b> deleted, so you can still bring things back later. To be extra safe, save a copy first:</p>
@@ -331,7 +331,7 @@ button{cursor:pointer}
       <div class="row"><button id="nkGo" disabled>Reset everything</button></div>
     </details>
       </section>
-    <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button><small class="ver">Elf Noiseometer 1.0</small></div>
+    <div class="row calx"><button id="bPractice">Practice mode</button><button id="bFull">Full screen</button><small class="ver">Elf Watch 1.0</small></div>
   </div>
 
   <div class="panel" id="practice" hidden>
@@ -365,7 +365,7 @@ button{cursor:pointer}
 
   <div id="setW" class="pillW"><span class="wire"></span><button id="bSettings" aria-label="Calibration (settings)" title="Calibration"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.6a8 8 0 0 1 2 .8l2.2-1.5 2.4 2.4-1.5 2.2a8 8 0 0 1 .8 2l2.6.5v3.4l-2.6.5a8 8 0 0 1-.8 2l1.5 2.2-2.4 2.4-2.2-1.5a8 8 0 0 1-2 .8l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-2-.8l-2.2 1.5-2.4-2.4 1.5-2.2a8 8 0 0 1-.8-2l-2.6-.5v-3.4l2.6-.5a8 8 0 0 1 .8-2L3.2 5.8l2.4-2.4 2.2 1.5a8 8 0 0 1 2-.8zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
   <div id="welcome" role="dialog" aria-labelledby="wTitle" hidden>
-    <h3 id="wTitle">Welcome to the Elf Noiseometer!</h3>
+    <h3 id="wTitle">Welcome to Elf Watch!</h3>
     <p>Before the elves arrive, tap the <b>cog</b> in the corner to set up your classroom:</p>
     <ul><li><b>Sound:</b> choose how loud is too loud.</li><li><b>Classroom:</b> add your class name, and your city for the weather.</li><li><b>Backup:</b> pick a backup folder so your elf collection is safe if the browser is ever cleared.</li></ul>
     <div class="row"><button id="wLater">Maybe later</button><button class="go" id="wGo">Set up now</button></div>
@@ -1096,7 +1096,7 @@ $('bkNow').onclick = () => { if (bkDir && bkOK) bkWrite(); else bkPick(); };
 $('bkDown').onclick = () => {
   const a = document.createElement('a'), d = new Date();
   a.href = URL.createObjectURL(new Blob([JSON.stringify(bkData(), null, 1)], { type:'application/json' }));
-  a.download = `elf-noiseometer-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  a.download = `elf-watch-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 };
 $('bkLoad').onclick = () => $('bkFile').click();

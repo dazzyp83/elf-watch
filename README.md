@@ -1,4 +1,4 @@
-# Elf Noiseometer
+# Elf Watch
 
 A browser-based classroom noise meter. Put it up on the whiteboard and the longer the class stays within the target noise level, the more cheeky elves pop out of the nooks and crannies of the classroom to play.
 
@@ -9,7 +9,7 @@ A browser-based classroom noise meter. Put it up on the whiteboard and the longe
 
 ## Using it
 
-Go to **https://mrdp.co.uk/elftool/**, or open `elftool/index.html` from this repository in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf Ledger** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a city set in Calibration › Classroom. Offline, it snows.
+Go to **https://mrdp.co.uk/elf-watch/**, or open `elf-watch/index.html` from this repository in a browser (Chrome or Edge work well), press **Start listening** in the top left and allow microphone access when asked. **Elf Ledger** is in the top right, and Calibration (settings) is the **cog** in the bottom right; on first visit a welcome popup points to it for setup and choosing a backup folder. It runs entirely in the browser; no audio is recorded or sent anywhere. When online, the windows show the local weather from [Open-Meteo](https://open-meteo.com) using your location, or a city set in Calibration › Classroom. Offline, it snows.
 
 ## Fitting the hiding spots
 
@@ -21,7 +21,7 @@ The collection is saved in the browser, so clearing the browser's cache would lo
 
 ## Website
 
-The app is published with GitHub Pages at **https://mrdp.co.uk/elftool/** (the `CNAME` file sets the domain). The page at the root of the domain just forwards to `/elftool/`. The website needs HTTPS, because browsers only allow the microphone on secure pages.
+The app is published with GitHub Pages at **https://mrdp.co.uk/elf-watch/** (the `CNAME` file sets the domain). The page at the root of the domain just forwards to `/elf-watch/`. The website needs HTTPS, because browsers only allow the microphone on secure pages.
 
 ## Versions
 
