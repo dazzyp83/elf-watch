@@ -73,6 +73,10 @@ button{cursor:pointer}
 .d-up .tag{top:20%}.d-down .tag{top:92%;transform:translate(-50%,0) scale(0)}.show.named.d-down .tag{transform:translate(-50%,0) scale(1)}
 .d-left .tag{top:0;left:72%}.d-right .tag{top:0;left:28%}
 .frost .tag{background:#e3f8ff;border-color:#0b7fab}.secret .tag{background:#fff4c2;border-color:#b8860b}
+.fl-glow{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:screen}
+.fl-rays{position:absolute;z-index:4;width:44cqh;height:44cqh;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(var(--c) 0 6deg,transparent 6deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 68%);mask:radial-gradient(circle,#000 8%,transparent 68%)}
+.fl-ring{position:absolute;z-index:6;border:.6cqh solid;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.fl-fall{position:absolute;z-index:6;pointer-events:none;line-height:1}
 .confetti{position:absolute;z-index:6;pointer-events:none;box-shadow:0 .1cqh .2cqh rgba(0,0,0,.2)}
 .sparkle{position:absolute;width:3cqh;height:3cqh;margin:-1.5cqh;pointer-events:none;animation:spk 1.2s ease-out forwards}
 @keyframes spk{from{transform:scale(0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(180deg);opacity:0}}
@@ -784,7 +788,7 @@ function pop(id, opt = {}){
   void el.offsetWidth; el.classList.add('show');
   const stay = opt.test ? 3500 : opt.visitor ? 16000 + Math.random() * 6000 : 8000 + Math.random() * 9000;
   occ.set(si, { id, el, until: performance.now() + stay, visitor: !!opt.visitor });
-  if (opt.visitor) { sparkle(sp, e.tier); confetti(sp, e.tier); }
+  if (opt.visitor) { sparkle(sp, e.tier); confetti(sp, e.tier); if (e.tier !== 'common') flourish(sp, e.tier); }
 }
 function hide(si, fast){
   const o = occ.get(si); if (!o) return;
@@ -816,6 +820,32 @@ function confetti(sp, tier){
       { transform: `translate(-50%,-50%) translate(${(dx * 1.4).toFixed(1)}cqh,${(dy + fall).toFixed(1)}cqh) rotate(${spin}deg) rotateY(540deg) scale(1)`, opacity: 0 }
     ], { duration: t, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }).onfinish = () => c.remove();
     setTimeout(() => c.remove(), t + 200);
+  }
+}
+// a bigger moment for rare elves: a glow over the room, light rays and a shock ring at the spot,
+// a second burst of sparkles, and a shower of snowflakes (special) or gold stars (Santa's) across the scene
+function flourish(sp, tier){
+  const frost = tier === 'frost', col = frost ? '#7fdcff' : '#ffd43b', deep = frost ? '#4cc9f0' : '#f2b705';
+  const add = (cls, css) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = css; $('elves').appendChild(d); return d; };
+  const up = sp.d === 'down' ? 0 : sp.d === 'up' ? -sp.s * 40 : -sp.s * 20;
+  const at = `left:${sp.x*100}%;top:calc(${sp.y*100}% + ${up.toFixed(1)}cqh)`;
+  const glow = add('fl-glow', `background:radial-gradient(circle at ${sp.x*100}% ${sp.y*100}%, ${frost ? 'rgba(160,230,255,.55)' : 'rgba(255,215,90,.55)'}, transparent 55%)`);
+  glow.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 2200, easing: 'ease-out' }).onfinish = () => glow.remove();
+  if (calmMotion.matches) return;
+  const rays = add('fl-rays', `${at};--c:${frost ? 'rgba(190,240,255,.75)' : 'rgba(255,225,120,.8)'}`);
+  rays.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(0)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(40deg)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50%) scale(1.15) rotate(120deg)', opacity: 0 }], { duration: 2600, easing: 'ease-out' }).onfinish = () => rays.remove();
+  for (const [delay, size] of [[0, 34], [250, 50]]) {
+    const ring = add('fl-ring', `${at};border-color:${deep};box-shadow:0 0 2cqh ${col},inset 0 0 2cqh ${col}`);
+    ring.animate([{ width: '2cqh', height: '2cqh', opacity: 1 }, { width: size + 'cqh', height: size + 'cqh', opacity: 0 }], { duration: 1100, delay, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' }).onfinish = () => ring.remove();
+  }
+  setTimeout(() => sparkle(sp, tier), 350); setTimeout(() => confetti(sp, tier), 700);
+  const ch = frost ? '❄' : '★';
+  for (let i = 0; i < 34; i++) {
+    const x = Math.random() * 100, s = 1.8 + Math.random() * 2.6, t = 2600 + Math.random() * 1800, sway = (Math.random() - .5) * 12;
+    const f = add('fl-fall', `left:${x}%;top:-5cqh;font-size:${s.toFixed(1)}cqh;color:${frost ? (i % 3 ? '#e3f8ff' : '#7fdcff') : (i % 3 ? '#ffd43b' : '#fff3bf')};text-shadow:0 0 1cqh ${col}`);
+    f.textContent = ch;
+    f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: `translate(${sway}cqh,${70 + Math.random() * 40}cqh) rotate(${(Math.random() - .5) * 400}deg)`, opacity: 0 }],
+      { duration: t, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.2,.6,1)', fill: 'backwards' }).onfinish = () => f.remove();
   }
 }
 function sparkle(sp, tier){
