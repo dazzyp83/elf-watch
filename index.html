@@ -305,7 +305,7 @@ button{cursor:pointer}
     <label>Quiet time for each new elf <span id="vInt"></span><input type="range" id="sInt" min="10" max="300" step="5"></label>
     <label>Most elves on screen at once <span id="vMax"></span><input type="range" id="sMax" min="1" max="14"></label>
     <label>Elf size <span id="vSize"></span><input type="range" id="sSize" min="0.6" max="2" step="0.05"></label>
-    <p class="note">Special glistening elves can arrive after 5 elves in one quiet streak, Santa's own elves after 10.</p>
+    <p class="note">In one quiet streak, every 5th elf is a special glistening elf and every 10th is one of Santa's own.</p>
     <div class="row"><button id="bNow">Bring an elf now</button><button id="bReset">Start a new elf season</button></div>
     <p class="note" style="margin-top:14px">Move where the elves hide, or reshape a hiding spot to fit around furniture.</p>
     <div class="row" style="margin-top:4px"><button id="bEdit">Edit hiding spots</button></div>
@@ -412,8 +412,8 @@ button{cursor:pointer}
     <h3>The Elf Ledger</h3>
     <p>Every time a brand-new elf visits for the very first time, they sign the Elf Ledger by leaving their own trading card. Each card shows the elf's name, their job in Santa's workshop, their special moves and their Cheekiness, Sneakiness, Sparkle and Kindness. Elves you haven't met yet are a mystery card with a question mark. Can your class fill the whole ledger with all 100 elves before Christmas?</p>
     <h3>Rare elves</h3>
-    <p><b>Special elves</b> are made of shimmering frost and only visit classes that can welcome 5 elves in a row without getting too loud. Their cards are shiny!</p>
-    <p><b>Santa's own elves</b> wear little red Santa suits and big black boots. They only appear for a class that welcomes 10 elves in a row, and they report back to Santa himself. Their cards are trimmed with gold.</p>
+    <p><b>Special elves</b> are made of shimmering frost and visit when a class welcomes 5 elves in a row without getting too loud, and again every 5 elves after that. Their cards are shiny!</p>
+    <p><b>Santa's own elves</b> wear little red Santa suits and big black boots. One appears for every 10 elves a class welcomes in a row, and they report back to Santa himself. Their cards are trimmed with gold.</p>
     <p class="sig">Signed, Head Elf of the Department of Peace and Quiet</p>
     <p class="maker">Elf Watch by Mr D Porter</p>
   </div></div>
@@ -829,14 +829,25 @@ function sparkle(sp, tier){
 }
 
 /* ---------- arrivals ---------- */
+const rareDone = new Set(); let lastRun = 0;
 function chooseNew(){
   const seen = new Set(visited.map(v => v.id));
   const left = t => ELVES.filter(e => e.tier === t && !seen.has(e.id));
   const c = left('common'), f = left('frost'), s = left('secret');
-  const frostOk = run >= 5, secretOk = run >= 10;
-  if (secretOk && s.length && (Math.random() < Math.min(.5, .14 + .04 * (run - 10)) || (!c.length && !f.length))) return s;
-  if (frostOk && f.length && (Math.random() < Math.min(.6, .22 + .04 * (run - 5)) || !c.length)) return f;
+  // fixed rhythm within a quiet streak: every 10th elf is one of Santa's own, every other 5th is a special elf, the rest are common.
+  // each milestone is rewarded once per streak, so a dip in the count (the "lose one elf" mode) can't repeat it
+  if (run === 0 || run < lastRun) rareDone.clear();
+  lastRun = run;
+  const due = run > 0 && run % 5 === 0 && !rareDone.has(run);
+  if (due) {
+    rareDone.add(run);
+    if (run % 10 === 0 && s.length) return s;
+    if (f.length) return f;
+    if (s.length) return s;
+  }
   if (c.length) return c;
+  if (f.length) return f;   // every common elf found: the rare ones are all that is left
+  if (s.length) return s;
   return null;
 }
 function arrive(){
