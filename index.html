@@ -1376,10 +1376,10 @@ function peekIn(layer = $('isky'), quiet = false){
   const peek = calmMotion.matches ? [{transform:'translateY(45%)',opacity:0},{transform:'translateY(45%)',opacity:1,offset:.15},{transform:'translateY(45%)',opacity:1,offset:.85},{transform:'translateY(45%)',opacity:0}]
     : [{transform:'translateY(100%)'},{transform:'translateY(38%)',offset:.16,easing:'ease-in-out'},{transform:'translateY(45%)',offset:.24},{transform:'translateY(42%) rotate(-4deg)',offset:.5},{transform:'translateY(45%) rotate(3deg)',offset:.78},{transform:'translateY(100%)'}];
   el.firstElementChild.animate(peek, {duration: 3400, easing: 'ease-out', fill: 'forwards'}).onfinish = () => el.remove();
-  setTimeout(() => icyPuff(x, y, r, layer), 380);
+  setTimeout(() => icyPuff(x, y, r, layer, quiet), 380);
   if (!quiet) sleighBells();
 }
-function icyPuff(x, y, r, layer = $('isky')){
+function icyPuff(x, y, r, layer = $('isky'), quiet = false){
   if (calmMotion.matches) return;
   const rad = r * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), vh = innerHeight / 100;
   const cx = x + ux * 22 * vh, cy = y + uy * 22 * vh, sky = layer;
@@ -1395,7 +1395,7 @@ function icyPuff(x, y, r, layer = $('isky')){
     d.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1) rotate(${Math.random() * 360 - 180}deg)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${dx * 1.1}px),calc(-50% + ${dy * 1.1 + 6 * vh}px)) scale(.8) rotate(${Math.random() * 360}deg)`,opacity:0}],
       {duration: 1300 + Math.random() * 900, delay: Math.random() * 120, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards'}).onfinish = () => d.remove();
   }
-  const a = ac(); if (a && a.state === 'running') icy(a, a.currentTime);
+  const a = !quiet && ac(); if (a && a.state === 'running') icy(a, a.currentTime);  // silent during the dance, so only the music plays
 }
 $('ibell').onclick = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume().then(() => { sleighBells(); }); } catch(e) {} $('ibell').hidden = true; };
 // snow settles into a drift along the bottom while the snowy sky is up
