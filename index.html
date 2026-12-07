@@ -182,6 +182,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro){visibili
 #isky i{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:var(--o);filter:blur(var(--b));animation:ifall var(--t) linear infinite;animation-delay:var(--d)}
 @keyframes ifall{to{transform:translate(var(--x),108vh)}}
 @media (prefers-reduced-motion: reduce){#isky i{animation:none;top:var(--y)}}
+.ipk{position:fixed;width:16vh;height:25.6vh;overflow:hidden;transform-origin:50% 100%;pointer-events:none;z-index:0}
+.ipk>div{position:absolute;inset:0;transform:translateY(100%)}.ipk svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .4vh .6vh rgba(0,0,0,.35))}
+#ibell{position:fixed;left:2vh;bottom:2vh;z-index:3;font:inherit;font-size:2.4vh;padding:.8vh 1.8vh;border:.3vh solid #fff;border-radius:3vh;background:rgba(31,95,58,.85);color:#fff;cursor:pointer;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.3)}#ibell[hidden]{display:none}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
 #calMeter{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
 #calFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .1s linear}
@@ -282,6 +285,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro){visibili
 </head>
 <body>
 <div id="isky" aria-hidden="true" hidden></div>
+<button id="ibell" hidden>🔔 Tap for sleigh bells</button>
 <div id="stage">
   <canvas id="snow"></canvas>
   <div id="bgimg"></div>
@@ -1166,15 +1170,38 @@ const openHello = (first = false) => {
   for (let i = 0; i < tb; i++) { const x = 6 + i * 88 / (tb - 1); pts.push([x, 0, 180], [100 - x, 100, 0]); }
   for (let i = 1; i <= lr; i++) { const y = i * 100 / (lr + 1); pts.push([0, y, 90], [100, 100 - y, -90]); }
   $('intro').querySelector('.iwire').innerHTML = pts.map(([x, y, r], i) => `<span class="ib" style="left:${x}%;top:${y}%;--r:${r}deg;--c:${cols[i % cols.length]};--d:${(i % 4) * .33}s"></span>`).join(''); }
+// welcome screen: an elf peeks in head first from a random edge every 6 to 15 seconds, with sleigh bells
+let peekT = 0;
+function sleighBells(){
+  const a = ac(); if (!a || a.state !== 'running') return; const t = a.currentTime;
+  for (const d of [0, .32, .64]) jingle(a, t + d);
+}
+const peekSoon = ms => { clearTimeout(peekT); peekT = setTimeout(() => { if ($('intro').hidden) return; peekIn(); peekSoon(6000 + Math.random() * 9000); }, ms); };
+function peekIn(){
+  const pool = ELVES.filter(e => e.tier === 'common'), e = pool[Math.floor(Math.random() * pool.length)];
+  const side = ['bottom','top','left','right'][Math.floor(Math.random() * 4)], f = .12 + Math.random() * .76;
+  const W = innerWidth, H = innerHeight;
+  const [x, y, r] = side === 'bottom' ? [W * f, H, 0] : side === 'top' ? [W * f, 0, 180] : side === 'left' ? [0, H * f, 90] : [W, H * f, -90];
+  const el = document.createElement('div'); el.className = 'ipk';
+  el.innerHTML = `<div>${elfSVG(e)}</div>`; $('isky').appendChild(el);
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = (x - w / 2) + 'px'; el.style.top = (y - h) + 'px'; el.style.transform = `rotate(${r}deg)`;
+  const peek = calmMotion.matches ? [{transform:'translateY(45%)',opacity:0},{transform:'translateY(45%)',opacity:1,offset:.15},{transform:'translateY(45%)',opacity:1,offset:.85},{transform:'translateY(45%)',opacity:0}]
+    : [{transform:'translateY(100%)'},{transform:'translateY(38%)',offset:.16,easing:'ease-in-out'},{transform:'translateY(45%)',offset:.24},{transform:'translateY(42%) rotate(-4deg)',offset:.5},{transform:'translateY(45%) rotate(3deg)',offset:.78},{transform:'translateY(100%)'}];
+  el.firstElementChild.animate(peek, {duration: 3400, easing: 'ease-out', fill: 'forwards'}).onfinish = () => el.remove();
+  sleighBells();
+}
+$('ibell').onclick = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume().then(() => { sleighBells(); }); } catch(e) {} $('ibell').hidden = true; };
 const startUp = () => {
   if (localStorage.getItem('elfmeter.welcomed')) { openHello(false); return; }
   const sky = $('isky'), R = (a, b) => a + Math.random() * (b - a);
   sky.innerHTML = Array.from({length: 120}, () => { const z = R(.3, 1), w = (2 + z * 6).toFixed(1);
     return `<i style="left:${R(-5, 100).toFixed(1)}%;width:${w}px;height:${w}px;--o:${(.45 + z * .55).toFixed(2)};--b:${z < .5 ? 1 : 0}px;--t:${(14 - z * 8).toFixed(1)}s;--d:-${R(0, 14).toFixed(1)}s;--x:${R(-12, 12).toFixed(1)}vw;--y:${R(0, 100).toFixed(0)}vh"></i>`; }).join('');
   sky.hidden = false; document.body.classList.add('intro');
+  peekSoon(3000); if (set.sound) $('ibell').hidden = false;
   $('intro').hidden = false; welcomeDone();  // the welcome is shown once; every later visit gets the sound check
 };
-const closeIntro = () => { if ($('intro').hidden) return false; $('intro').hidden = true; $('isky').hidden = true; $('isky').innerHTML = ''; document.body.classList.remove('intro'); openHello(true); return true; };
+const closeIntro = () => { if ($('intro').hidden) return false; $('intro').hidden = true; clearTimeout(peekT); $('ibell').hidden = true; $('isky').hidden = true; $('isky').innerHTML = ''; document.body.classList.remove('intro'); openHello(true); return true; };
 $('iGo').onclick = closeIntro;
 const closeHello = () => { if ($('hello').hidden) return; $('hello').hidden = true; $('setW').classList.remove('hint'); };
 $('hBkPick').onclick = () => bkPick();
