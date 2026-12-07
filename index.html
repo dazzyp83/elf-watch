@@ -283,6 +283,15 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 @keyframes dglow{to{box-shadow:0 0 5.5cqh rgba(255,212,59,.95),0 .7cqh 0 rgba(0,0,0,.3)}}
 @keyframes dpopin{from{transform:scale(.3)}}
 body.hasDance #ach{bottom:calc(6% + 12cqh)}
+#dpeek{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}#dpeek[hidden],#disco[hidden]{display:none}
+#disco{position:absolute;inset:0;z-index:21;pointer-events:none;overflow:hidden;background:rgba(14,6,34,.62);opacity:0;transition:opacity 1.2s ease}
+#disco.on{opacity:1}
+#disco i{position:absolute;width:80cqh;height:80cqh;margin:-40cqh 0 0 -40cqh;border-radius:50%;background:radial-gradient(circle,var(--c) 0,transparent 62%);mix-blend-mode:screen;opacity:.5;animation:dsweep var(--t) ease-in-out infinite alternate,dpulse 1.875s ease-in-out infinite;animation-delay:var(--d),var(--d)}
+#disco b{position:absolute;top:0;left:50%;width:9cqh;height:9cqh;margin-left:-4.5cqh;border-radius:50%;background:conic-gradient(#fff,#a5d8ff,#fff,#ffd8a8,#fff,#d0bfff,#fff,#b2f2bb,#fff);box-shadow:0 0 4cqh rgba(255,255,255,.6);animation:dspin 6s linear infinite}
+#disco b::before{content:'';position:absolute;left:50%;top:-6cqh;height:6cqh;border-left:.3cqh solid #ccc}
+@keyframes dsweep{from{transform:translate(var(--x1),var(--y1))}to{transform:translate(var(--x2),var(--y2))}}
+@keyframes dpulse{0%,100%{opacity:.42}50%{opacity:.62}}
+@keyframes dspin{to{transform:rotate(360deg)}}
 #conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
 #conga .ce{position:absolute;left:0;top:0;width:15cqh;height:24cqh;will-change:transform}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
 #jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
@@ -397,7 +406,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 </style>
 </head>
 <body>
-<div id="isky" aria-hidden="true" hidden></div>
+<div id="isky" aria-hidden="true" hidden></div><div id="dpeek" aria-hidden="true" hidden></div>
 <button id="ibell" hidden>🔔 Tap for sleigh bells</button>
 <div id="stage">
   <canvas id="snow"></canvas>
@@ -533,7 +542,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
   <div id="ticket" role="dialog" aria-live="polite" hidden><div class="tin"><h2>🎫 Golden Ticket!</h2><small>Class reward unlocked</small><p id="tRew"></p><em id="tWhy"></em><div class="row"><button id="tClose">Hooray!</button></div></div></div>
   <div id="dpop" role="dialog" aria-live="polite" hidden><small>Well done!</small><h2>You've earned a special elf dance!</h2><div class="dline"></div><p>Press the <b>Dance</b> button whenever you're ready for a brain break.</p></div>
   <button id="bDance" hidden aria-label="Start the elf dance"><span class="de"></span>Dance!</button>
-  <div id="conga" aria-hidden="true" hidden></div>
+  <div id="disco" aria-hidden="true" hidden></div><div id="conga" aria-hidden="true" hidden></div>
   <div class="panel" id="intro" role="dialog" aria-labelledby="iTitle" hidden><div class="iwire" aria-hidden="true"></div><div class="ibody">
     <h2 id="iTitle">Welcome to Elf Watch!</h2>
     <p class="lead">Santa's elves are hiding in your classroom, and they only come out when it's quiet.</p>
@@ -812,6 +821,7 @@ const set = Object.assign({}, DEF, store.get('settings', {}));
 let visited = store.get('visited', []).filter(v => ELVES[v.id]);
 let listening = false, practice = false, editing = false;
 let hush = 0, afterScare = false;
+let micStream = null, danceHold = 0;
 let level = 0, calm = 0, prog = 0, run = 0, loudFor = 0, quietFor = 0, scared = false, spaceDown = false;
 let actx = null, analyser = null, buf = null;
 const occ = new Map(), cool = new Map();
@@ -825,7 +835,7 @@ async function startMic(){
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     await actx.resume();
     const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src = actx.createMediaStreamSource(stream);
+    micStream = stream; const src = actx.createMediaStreamSource(stream);
     analyser = actx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
     src.connect(analyser);
     listening = true; practice = false; $('practice').hidden = true;
@@ -1132,7 +1142,7 @@ $('zoom').addEventListener('pointermove', ev => {
 let last = performance.now(), popCheck = 0, lastSec = -1;
 function frame(now){
   const dt = Math.min(.25, (now - last) / 1000); last = now;
-  const on = (listening || practice) && !editing && !dancing;
+  const on = (listening || practice) && !editing && !dancing && performance.now() > danceHold;
   const raw = on ? readLevel() : 0;
   level += (raw - level) * (raw > level ? .35 : .08);
   const loud = level > set.thr;
@@ -1324,7 +1334,7 @@ function sleighBells(){
   for (const d of [0, .32, .64]) jingle(a, t + d);
 }
 const peekSoon = ms => { clearTimeout(peekT); peekT = setTimeout(() => { if ($('isky').hidden) return; peekIn(); peekSoon(3000 + Math.random() * 7000); }, ms); };
-function peekIn(){
+function peekIn(layer = $('isky'), quiet = false){
   const pool = ELVES.filter(e => e.tier === 'common'), e = pool[Math.floor(Math.random() * pool.length)];
   const W = innerWidth, H = innerHeight, vh = H / 100, ew = 24 * vh, deep = 38.4 * vh * .62 + 3 * vh;
   const box = [...document.querySelectorAll('#intro,#hello')].find(b => !b.hidden), pr = box && box.getBoundingClientRect(), pad = 2 * vh;
@@ -1341,19 +1351,19 @@ function peekIn(){
   if (!pick) return;  // no clear edge (very small screen): skip this one
   const [x, y, r] = pick;
   const el = document.createElement('div'); el.className = 'ipk';
-  el.innerHTML = `<div>${elfSVG(e)}</div>`; $('isky').appendChild(el);
+  el.innerHTML = `<div>${elfSVG(e)}</div>`; layer.appendChild(el);
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = (x - w / 2) + 'px'; el.style.top = (y - h) + 'px'; el.style.transform = `rotate(${r}deg)`;
   const peek = calmMotion.matches ? [{transform:'translateY(45%)',opacity:0},{transform:'translateY(45%)',opacity:1,offset:.15},{transform:'translateY(45%)',opacity:1,offset:.85},{transform:'translateY(45%)',opacity:0}]
     : [{transform:'translateY(100%)'},{transform:'translateY(38%)',offset:.16,easing:'ease-in-out'},{transform:'translateY(45%)',offset:.24},{transform:'translateY(42%) rotate(-4deg)',offset:.5},{transform:'translateY(45%) rotate(3deg)',offset:.78},{transform:'translateY(100%)'}];
   el.firstElementChild.animate(peek, {duration: 3400, easing: 'ease-out', fill: 'forwards'}).onfinish = () => el.remove();
-  setTimeout(() => icyPuff(x, y, r), 380);
-  sleighBells();
+  setTimeout(() => icyPuff(x, y, r, layer), 380);
+  if (!quiet) sleighBells();
 }
-function icyPuff(x, y, r){
+function icyPuff(x, y, r, layer = $('isky')){
   if (calmMotion.matches) return;
   const rad = r * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad), vh = innerHeight / 100;
-  const cx = x + ux * 22 * vh, cy = y + uy * 22 * vh, sky = $('isky');
+  const cx = x + ux * 22 * vh, cy = y + uy * 22 * vh, sky = layer;
   const add = (cls, css, html = '') => { const d = document.createElement('div'); d.className = 'ifx ' + cls; d.style.cssText = css; d.innerHTML = html; sky.appendChild(d); return d; };
   const g = add('g', `left:${cx - 22 * vh}px;top:${cy - 22 * vh}px;width:${44 * vh}px;height:${44 * vh}px`);
   g.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.3)',opacity:0}], {duration: 1300, easing: 'ease-out'}).onfinish = () => g.remove();
@@ -1749,7 +1759,7 @@ function congaTune(a, t0, secs){
     [[74,.5],[76,.5],[78,.5],[79,.5],[81,.5],[78,.5],[74,1]], [[79,.5],[74,.5],[71,.5],[74,.5],[79,1.5],[0,.5]]];
   const bass = [43, 38, 45, 38, 43, 48, 38, 43];
   let t = t0, b = 0;
-  while (t < t0 + secs - 4 * bt) {
+  while (t + 4 * bt <= t0 + secs - 2.2) {
     const bar = bars[b % 8], r = bass[b % 8];
     let u = t; for (const [n, d] of bar) { if (n) tone(a, u, m(n), d * bt * .9, .05, 'square'); u += d * bt; }
     [r, r + 7, r, r + 7].forEach((n, i) => tone(a, t + i * bt, m(n), bt * .8, .09, 'triangle'));
@@ -1759,17 +1769,38 @@ function congaTune(a, t0, secs){
   }
   [67, 71, 74, 79].forEach(n => tone(a, t, m(n), 1.4, .05, 'triangle')); jingle(a, t + .1);
 }
+let discoPeek = 0;
+function discoOn(on){
+  const D = $('disco'), P = $('dpeek');
+  clearTimeout(discoPeek);
+  if (on) {
+    const cols = ['#ff4d6d','#4dabf7','#ffd43b','#51cf66','#cc5de8','#ff922b'];
+    D.innerHTML = '<b></b>' + cols.map((c, i) => { const r = () => (Math.random() * 100).toFixed(0) + 'cqw', q = () => (Math.random() * 100).toFixed(0) + 'cqh';
+      return `<i style="--c:${c};--t:${(3.5 + Math.random() * 3).toFixed(1)}s;--d:-${(i * .7).toFixed(1)}s;--x1:${r()};--y1:${q()};--x2:${r()};--y2:${q()}"></i>`; }).join('');
+    D.hidden = false; void D.offsetWidth; D.classList.add('on'); P.hidden = false;
+    const peek = () => { if (!dancing) return; peekIn(P, true); discoPeek = setTimeout(peek, 1200 + Math.random() * 1800); };
+    discoPeek = setTimeout(peek, 700);
+  } else {
+    D.classList.remove('on'); setTimeout(() => { if (!dancing) { D.hidden = true; D.innerHTML = ''; } }, 1300);
+    setTimeout(() => { if (!dancing) { P.hidden = true; P.innerHTML = ''; } }, 3600);
+  }
+}
 function startDance(){
   const d = dState(); d.ready = false; dSave(d);
   $('bDance').hidden = true; document.body.classList.remove('hasDance');
   const C = $('conga'), team = danceElves(10); if (!team.length) return;
   dancing = true; C.innerHTML = team.map(e => `<div class="ce">${elfSVG(e)}</div>`).join(''); C.hidden = false;
+  if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);  // the music must not count as noise
+  discoOn(true);
   showBanner('💃 Elf conga!', 'Everybody join in the dance!', 'secret', 3500);
   const SECS = 20, bt = 60 / 128, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
   const els = [...C.children], W = $('stage').clientWidth, H = $('stage').clientHeight, ew = els[0].offsetWidth, gap = ew * .72;
   const len = W + ew * 2 + gap * els.length, lap = SECS / 2, t0 = performance.now();
   confetti({ x: .1, y: .7, s: .1, d: 'up' }, 'common');
-  setTimeout(() => { C.hidden = true; C.innerHTML = ''; dancing = false; confetti({ x: .5, y: .6, s: .14, d: 'up' }, 'secret'); }, SECS * 1000);
+  setTimeout(() => { C.hidden = true; C.innerHTML = ''; dancing = false; discoOn(false); confetti({ x: .5, y: .6, s: .14, d: 'up' }, 'secret');
+    danceHold = performance.now() + 6000;  // let the music and the cheering die down before listening again
+    setTimeout(() => { level = 0; loudFor = 0; quietFor = 0; if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = true); }, 6000);
+  }, SECS * 1000);
   function step(){
     const T = (performance.now() - t0) / 1000;
     if (!dancing) return;
