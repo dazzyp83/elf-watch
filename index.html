@@ -1841,6 +1841,7 @@ function startDance(){
   discoOn(true);
   showBanner('💃 Elf conga!', 'Everybody join in the dance!', 'secret', 3500);
   const SECS = 20, bt = 60 / CONGA_BPM, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
+  const FIN = .05 + Math.floor((SECS - 1.4) / (8 * bt)) * 8 * bt;  // when the big final chord lands (the tune plays whole 8-beat phrases)
   // a never-ending conga that snakes across the room: in from the left along the front, a U-turn at the right, back along the middle and off the left
   const W = $('stage').clientWidth, H = $('stage').clientHeight;
   C.innerHTML = '<div class="ce"></div>'; C.hidden = false;
@@ -1863,16 +1864,16 @@ function startDance(){
   }, SECS * 1000);
   function step(){
     if (!dancing) return;
-    const T = (performance.now() - t0) / 1000, beat = T / bt, head = T * speed;
+    const T = (performance.now() - t0) / 1000, beat = T / bt, end = T >= FIN, head = Math.min(T, FIN) * speed;  // on the final chord the line stops and everyone jumps
     els.forEach((el, j) => {
       const u = head - j * gap; if (u < 0) { el.hidden = true; return; }
       const lap = Math.floor(u / cyc), sPos = u - lap * cyc;
       if (lap !== lapOf[j]) { lapOf[j] = lap; el.innerHTML = elfSVG(team[(lap * N + j) % team.length]); }  // each pass brings the next elf of the class
       if (sPos > L) { el.hidden = true; return; }
       el.hidden = false;
-      const b8 = beat % 8, pow = b8 >= 3 && b8 < 3.7;  // everyone kicks on the POW
-      const [x, y, face] = at(sPos), hop = Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * (pow ? .055 : .025);
-      const kick = pow ? 24 : (Math.floor(beat) % 2 ? -6 : 6);
+      const b8 = beat % 8, pow = !end && b8 >= 3 && b8 < 3.7;  // everyone kicks on the POW
+      const [x, y, face] = at(sPos), hop = end ? Math.abs(Math.sin(Math.PI * (T - FIN) * 2.6)) * H * .09 : Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * (pow ? .055 : .025);
+      const kick = end ? 0 : pow ? 24 : (Math.floor(beat) % 2 ? -6 : 6);
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px) scaleX(${face}) rotate(${kick}deg)`;
     });
     requestAnimationFrame(step);
