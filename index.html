@@ -1773,24 +1773,48 @@ function danceMorph(){
   an.onfinish = done; setTimeout(done, 1000);  // in case the animation is held up (e.g. a background tab)
 }
 $('bDance').onclick = () => { if (!dancing) startDance(); };
+// conga-line music: an original tune on the traditional "da-da-da-da-da POW!" rhythm, with Latin percussion and brass stabs
+const CONGA_BPM = 132;
+function brass(a, t, f, dur, vol){
+  const g = a.createGain(), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(3200, t + .05); lp.frequency.exponentialRampToValueAtTime(1200, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .025); g.gain.setValueAtTime(vol * .8, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  for (const dt of [-6, 6]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + .02); }
+  lp.connect(g).connect(a.destination);
+}
+function drum(a, t, f1, f2, dur, vol){ tone(a, t, f1, dur, vol, 'sine', f2); }
 function congaTune(a, t0, secs){
-  const bt = 60 / 128, m = n => 440 * 2 ** ((n - 69) / 12);
-  const bars = [
-    [[67,.5],[71,.5],[74,1],[71,.5],[74,.5],[79,1]], [[78,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1]],
-    [[69,.5],[72,.5],[76,1],[72,.5],[76,.5],[81,1]], [[79,.5],[78,.5],[76,.5],[74,.5],[72,1.5],[0,.5]],
-    [[71,.75],[71,.25],[74,.5],[71,.5],[67,1],[69,1]], [[72,.75],[72,.25],[76,.5],[72,.5],[69,1],[71,1]],
-    [[74,.5],[76,.5],[78,.5],[79,.5],[81,.5],[78,.5],[74,1]], [[79,.5],[74,.5],[71,.5],[74,.5],[79,1.5],[0,.5]]];
-  const bass = [43, 38, 45, 38, 43, 48, 38, 43];
-  let t = t0, b = 0;
-  while (t + 4 * bt <= t0 + secs - 2.2) {
-    const bar = bars[b % 8], r = bass[b % 8];
-    let u = t; for (const [n, d] of bar) { if (n) tone(a, u, m(n), d * bt * .9, .05, 'square'); u += d * bt; }
-    [r, r + 7, r, r + 7].forEach((n, i) => tone(a, t + i * bt, m(n), bt * .8, .09, 'triangle'));
-    for (let i = 0; i < 4; i++) noise(a, t + i * bt + bt / 2, .05, 6000, 4000, .05, 'highpass', 1);  // off-beat shaker
-    noise(a, t + 3.5 * bt, .08, 900, 500, .12, 'bandpass', 2);  // the conga kick on "four-and"
-    t += 4 * bt; b++;
+  const e = 30 / CONGA_BPM, m = n => 440 * 2 ** ((n - 69) / 12);  // e = one eighth note
+  // each phrase is two bars: "da da da da da POW!" then the answer "da da da da da."
+  const phrases = [
+    [[72,72,74,72,69], [77,72,69,65], [67,69,70,69,67]],
+    [[72,72,74,72,69], [77,72,69,65], [65,67,69,67,65]],
+    [[74,74,76,74,70], [74,70,65,58], [69,70,72,70,69]],
+    [[72,72,70,69,67], [72,67,64,60], [65,65,67,69,65]]];
+  const roots = [[41,48], [41,48], [46,41], [48,41]];
+  const clave = [[2,4],[0,3,6]];  // claves, in eighths: 0,3,6 in the first bar and 2,4 in the second
+  let t = t0, p = 0;
+  while (t + 16 * e <= t0 + secs - 1.4) {
+    const [call, pow, ans] = phrases[p % 4], [r1, r2] = roots[p % 4];
+    for (let bar = 0; bar < 2; bar++) {
+      const b0 = t + bar * 8 * e, mel = bar ? ans : call;
+      mel.forEach((n, i) => brass(a, b0 + i * e, m(n), e * .85, .035));                         // da da da da da
+      if (!bar) {                                                                              // POW! on beat four
+        pow.forEach(n => brass(a, b0 + 6 * e, m(n), e * 2.6, .03));
+        drum(a, b0 + 6 * e, 150, 45, .35, .35); noise(a, b0 + 6 * e, .5, 6000, 3000, .08, 'highpass', .7);
+      }
+      const r = bar ? r2 : r1;                                                                 // tumbao bass
+      [[0, r], [3, r + 7], [6, r], [7, r + 12]].forEach(([k, n]) => tone(a, b0 + k * e, m(n), e * 1.6, .09, 'triangle'));
+      for (let k = 0; k < 8; k++) {
+        noise(a, b0 + k * e, .045, 7000, 5000, k % 2 ? .05 : .03, 'highpass', 1);             // shaker
+        if (k % 2 === 0) { tone(a, b0 + k * e, 560, .09, .025, 'square'); tone(a, b0 + k * e, 845, .09, .02, 'square'); }  // cowbell
+      }
+      [[1, 380, 300], [2, 380, 300], [5, 260, 210], [6, 230, 180], [7, 230, 180]].forEach(([k, f1, f2]) => drum(a, b0 + k * e, f1, f2, .14, .16));  // bongos and congas
+      (bar ? clave[0] : clave[1]).forEach(k => tone(a, b0 + k * e, 2500, .05, .05, 'sine'));  // claves
+    }
+    t += 16 * e; p++;
   }
-  [67, 71, 74, 79].forEach(n => tone(a, t, m(n), 1.4, .05, 'triangle')); jingle(a, t + .1);
+  [77, 72, 69, 65].forEach(n => brass(a, t, m(n), 1.2, .035)); drum(a, t, 150, 45, .4, .35); noise(a, t, .9, 6000, 3000, .09, 'highpass', .7);  // big finish
 }
 let discoPeek = 0;
 function discoOn(on){
@@ -1816,7 +1840,7 @@ function startDance(){
   if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);  // the music must not count as noise
   discoOn(true);
   showBanner('💃 Elf conga!', 'Everybody join in the dance!', 'secret', 3500);
-  const SECS = 20, bt = 60 / 128, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
+  const SECS = 20, bt = 60 / CONGA_BPM, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
   // a never-ending conga that snakes across the room: in from the left along the front, a U-turn at the right, back along the middle and off the left
   const W = $('stage').clientWidth, H = $('stage').clientHeight;
   C.innerHTML = '<div class="ce"></div>'; C.hidden = false;
@@ -1846,8 +1870,9 @@ function startDance(){
       if (lap !== lapOf[j]) { lapOf[j] = lap; el.innerHTML = elfSVG(team[(lap * N + j) % team.length]); }  // each pass brings the next elf of the class
       if (sPos > L) { el.hidden = true; return; }
       el.hidden = false;
-      const [x, y, face] = at(sPos), hop = Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * .03;
-      const kick = (Math.floor(beat) % 4 === 3) ? (j % 2 ? -14 : 14) : (Math.floor(beat) % 2 ? -6 : 6);
+      const b8 = beat % 8, pow = b8 >= 3 && b8 < 3.7;  // everyone kicks on the POW
+      const [x, y, face] = at(sPos), hop = Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * (pow ? .055 : .025);
+      const kick = pow ? 24 : (Math.floor(beat) % 2 ? -6 : 6);
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px) scaleX(${face}) rotate(${kick}deg)`;
     });
     requestAnimationFrame(step);
