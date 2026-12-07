@@ -190,7 +190,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 #hello:not(.back){width:min(980px,95%)}
 #hello:not(.back) .hbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:26px;align-content:start}
 #hello:not(.back) .hbody>h2,#hello:not(.back) .hbody>p{grid-column:1/-1}
-#hello:not(.back) h3{margin-top:8px}#hello:not(.back) label{margin:5px 0}#hello:not(.back) .hside{display:flex;flex-direction:column}#hello:not(.back) .hbk{margin-top:12px}
+#hello:not(.back) h3{margin-top:8px}#hello:not(.back) label{margin:5px 0}#hello:not(.back) .hside{display:flex;flex-direction:column}#hello:not(.back) .hbk{margin-top:6px}#hello:not(.back) .hbody{padding-bottom:4px}#hello:not(.back) .hcog{margin-top:8px}
 @media (max-width:720px){#hello:not(.back) .hbody{display:block}}
 #ach{position:absolute;left:2.5%;bottom:6%;z-index:24;display:flex;align-items:center;gap:2cqh;max-width:74cqh;padding:1.2cqh 3.2cqh 1.2cqh 1.2cqh;border-radius:7cqh;border:.45cqh solid #f2b705;background:linear-gradient(135deg,#1f6b3f,#0f3d24 70%);color:#fff;box-shadow:0 0 3cqh rgba(242,183,5,.55),0 0 7cqh rgba(81,207,102,.35),0 .8cqh 0 rgba(0,0,0,.3);cursor:pointer;transform:translateX(-130%);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
 #ach.in{transform:none}#ach[hidden]{display:none}
@@ -248,6 +248,43 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 @media (prefers-reduced-motion: reduce){#agrid .acard .medal,#agrid .acard.full{animation:none!important}}
 #regW.hint #bBook{animation:cogp .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){#ach{transition:none}#ach .medal{animation:none}}
+#flame{position:absolute;right:-6.2cqh;top:-1.8cqh;width:6cqh;height:7.8cqh;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .5s;pointer-events:auto}
+#flame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#flame .fo{fill:var(--fo);filter:drop-shadow(0 0 .8cqh var(--fg))}#flame .fi{fill:var(--fi)}
+#flame b{position:absolute;left:0;right:0;bottom:.6cqh;text-align:center;font-size:2.6cqh;line-height:1;color:#fff;text-shadow:0 0 .4cqh #000,0 .15cqh 0 #000}
+#flame.f0{--fo:#adb5bd;--fi:#dee2e6;--fg:transparent;transform:scale(.8)}
+#flame.f1{--fo:#f76707;--fi:#ffd43b;--fg:#ff922b;transform:scale(.95)}
+#flame.f2{--fo:#f59f00;--fi:#fff3bf;--fg:#ffd43b;transform:scale(1.12)}
+#flame.f3{--fo:#1c7ed6;--fi:#a5d8ff;--fg:#4dabf7;transform:scale(1.28)}
+#flame.f4{--fo:#ae3ec9;--fi:#ffdeeb;--fg:#e599f7;transform:scale(1.45)}
+#flame:not(.f0) svg{animation:flick .35s ease-in-out infinite alternate}#flame.f4 svg{animation-duration:.22s}
+#flame.bump{animation:fbump .6s ease-out}
+@keyframes flick{from{transform:scaleY(1) skewX(-2deg)}to{transform:scaleY(1.06) skewX(2deg)}}
+@keyframes fbump{40%{filter:brightness(1.6) drop-shadow(0 0 2cqh #fff)}}
+#cracker{position:absolute;left:50%;bottom:4%;z-index:23;width:20cqh;margin-left:-10cqh;cursor:pointer;border:0;background:none;padding:0;animation:crIn .8s cubic-bezier(.3,1.5,.5,1) both}
+#cracker[hidden]{display:none}#cracker .elf{position:relative;inset:auto;transition:none;width:100%;aspect-ratio:100/160;animation:bob 1s ease-in-out infinite alternate}#cracker .elf svg{width:100%;display:block}
+#cracker .ck{position:absolute;left:-14%;right:-14%;top:58%;height:13%;animation:ckw .6s ease-in-out infinite alternate}
+#cracker .bub{position:absolute;left:62%;top:-2%;white-space:nowrap;background:#fff;border:.35cqh solid var(--ink);border-radius:2cqh;padding:.6cqh 1.6cqh;font-size:2.6cqh;box-shadow:0 .5cqh 0 rgba(0,0,0,.2);animation:wig 1.2s ease-in-out infinite}
+@keyframes crIn{from{transform:translateY(60cqh)}}@keyframes ckw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#joke,#ticket{position:absolute;left:50%;top:50%;z-index:26;transform:translate(-50%,-50%);text-align:center}
+#joke[hidden],#ticket[hidden]{display:none}
+#joke{width:min(74cqh,86%);padding:3cqh 4cqh;border-radius:3cqh;border:.6cqh solid #f2b705;background:radial-gradient(circle at 50% 0,#fffaf0,#fdf1da);box-shadow:0 0 5cqh rgba(255,215,100,.7),0 1cqh 0 rgba(0,0,0,.3);animation:zin .5s cubic-bezier(.3,1.5,.5,1)}
+#joke small{display:block;font-size:2.4cqh;letter-spacing:.12em;text-transform:uppercase;color:#c92a2a}
+#joke p{font-size:4.4cqh;line-height:1.2;margin:1.5cqh 0}#joke .ans{color:#1f6b3f;font-size:4.8cqh}
+#joke .row,#ticket .row{justify-content:center;display:flex;gap:1.5cqh;margin-top:2cqh}#joke button,#ticket button{font-size:2.8cqh;padding:.6cqh 2.6cqh}
+#jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
+#ticket{width:min(96cqh,92%);padding:4cqh 6cqh;color:#5c3d00;background:linear-gradient(120deg,#f9d976,#f2b705 35%,#fff3bf 50%,#e0a800 65%,#f9d976);background-size:250% 250%;animation:zin .6s cubic-bezier(.3,1.5,.5,1),holo 3s linear infinite alternate;border-radius:2cqh;box-shadow:0 0 8cqh rgba(255,215,100,.95),0 1.2cqh 0 rgba(0,0,0,.3);-webkit-mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+#ticket .tin{border:.4cqh dashed rgba(92,61,0,.5);border-radius:1.4cqh;padding:2.4cqh 3cqh}
+#ticket h2{display:block;margin:0;font-size:7cqh;line-height:1;color:#8a5a00;text-shadow:0 .3cqh 0 #fff3bf;letter-spacing:.04em}
+#ticket small{display:block;font-size:2.6cqh;letter-spacing:.14em;text-transform:uppercase;margin-top:1.6cqh}
+#ticket p{font-size:5.2cqh;line-height:1.15;margin:1cqh 0;color:#3b2a00}#ticket em{font-style:normal;font-size:2.6cqh;opacity:.85}
+#ticket button{background:#8a5a00;color:#fff}
+#hello .hbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:26px;align-content:start}#hello .hbody>h2,#hello .hbody>p{grid-column:1/-1}#hello:not(.back) .hcal{grid-column:1;grid-row:3}#hello:not(.back) .hint{grid-column:1;grid-row:4}#hello:not(.back) .hside{grid-column:2;grid-row:3}#hello:not(.back) .hgold{grid-column:2;grid-row:4;align-self:start}#hello.back{width:min(900px,95%)}#hello.back .hbody{grid-template-rows:auto auto min-content 1fr}#hello.back .hcal{grid-column:1;grid-row:3/span 2}#hello.back .hint{grid-column:2;grid-row:3}#hello.back .hgold{grid-column:2;grid-row:4;align-self:start}@media (max-width:720px){#hello .hbody{display:block}}#hello .hgold{margin-top:10px;padding:6px 10px;background:#fff6d6;border:2px solid #f2b705;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}#hello .hgold .gtrow{margin:0!important;flex:none}#hello .hgold b{color:#8a5a00}#hello .hgold .gtrew{flex:1 1 220px;width:auto;margin:3px 0}#hello .hgold .gtnote{display:none;flex-basis:100%}#hello .hgold .gtnote.warn{display:block}
+.gtrow{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0!important}
+.gtrow input[type=number]{width:62px;font-size:16px;padding:3px 6px;border:2px solid var(--ink);border-radius:8px}
+.gtrew{width:100%;box-sizing:border-box;font-size:16px;padding:4px 8px;border:2px solid var(--ink);border-radius:8px}
+.gtnote{font-size:14px;margin:4px 0 0;opacity:.85}.gtnote.warn{color:#c92a2a;opacity:1}
+#tab-sound .sgold{margin-top:12px;padding:8px 12px;background:#fff6d6;border:2px solid #f2b705;border-radius:10px}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
 #calMeter{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
 #calFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .1s linear}
@@ -355,6 +392,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
   <div id="board">
     <div id="date"></div>
     <div class="line"><span>Elf streak</span><strong id="streak">0:00</strong></div>
+    <div id="flame" class="f0" title="Elves earned in this quiet streak"><svg viewBox="0 0 40 52" aria-hidden="true"><path class="fo" d="M20 2C24 14 36 20 36 34a16 16 0 0 1-32 0c0-8 5-12 7-18 2 5 4 7 6 8 0-8 1-15 3-22z"/><path class="fi" d="M20 24c3 6 8 9 8 15a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-6 1-9z"/></svg><b id="flameN">0</b></div>
     <div class="line"><span>Next elf</span><div class="pbar"><i id="prog"></i></div><strong id="nextT">1:00</strong></div>
     <div class="meter" id="meter"><i id="fill"></i><b id="thr"></b></div>
   </div>
@@ -389,6 +427,12 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
         <option value="pause">Elves hide, the streak just pauses</option>
       </select></label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sSound"> Play sound effects (elves arriving and running away, the Elf Ledger and its cards)</label>
+    <div class="sgold">
+      <h3>🎫 Golden ticket</h3>
+      <label class="gtrow"><input type="checkbox" id="sGoldOn"> Reward the class after <input type="number" id="sGoldLen" min="3" max="99"> elves in one quiet streak</label>
+      <input type="text" class="gtrew" id="sGoldRew" maxlength="60" placeholder="The reward, e.g. 10 minutes of golden time">
+      <p class="gtnote" id="sGoldNote">Type the reward, then tick the box. 22 keeps it clear of the special elves.</p>
+    </div>
     </section>
     <section class="tab" id="tab-elves" hidden>
     <label>Quiet time for each new elf <span id="vInt"></span><input type="range" id="sInt" min="10" max="300" step="5"></label>
@@ -471,6 +515,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 
   <div id="setW" class="pillW"><span class="wire"></span><button id="bSettings" aria-label="Calibration (settings)" title="Calibration"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.6a8 8 0 0 1 2 .8l2.2-1.5 2.4 2.4-1.5 2.2a8 8 0 0 1 .8 2l2.6.5v3.4l-2.6.5a8 8 0 0 1-.8 2l1.5 2.2-2.4 2.4-2.2-1.5a8 8 0 0 1-2 .8l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-2-.8l-2.2 1.5-2.4-2.4 1.5-2.2a8 8 0 0 1-.8-2l-2.6-.5v-3.4l2.6-.5a8 8 0 0 1 .8-2L3.2 5.8l2.4-2.4 2.2 1.5a8 8 0 0 1 2-.8zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
   <div id="ach" role="status" aria-live="polite" hidden><div class="medal" aria-hidden="true"></div><div><small>Achievement unlocked</small><b></b><span></span></div></div>
+  <button id="cracker" hidden aria-label="Pull the cracker"><div class="elf"></div><svg class="ck" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 3l14 4v6L2 17zM118 3l-14 4v6l14 4z" fill="#c92a2a" stroke="#7a1010" stroke-width="1.5"/><rect x="16" y="4" width="88" height="12" rx="4" fill="#d62828" stroke="#7a1010" stroke-width="1.5"/><g fill="#ffd43b"><rect x="30" y="4" width="6" height="12"/><rect x="57" y="4" width="6" height="12"/><rect x="84" y="4" width="6" height="12"/></g></svg><span class="bub">Pull my cracker!</span></button>
+  <div id="joke" role="dialog" aria-live="polite" hidden><small>🎉 Cracker joke!</small><p id="jQ"></p><p class="ans" id="jA" hidden></p><div class="row"><button id="jReveal">Tell us the answer!</button><button id="jClose" hidden>Close</button></div></div>
+  <div id="ticket" role="dialog" aria-live="polite" hidden><div class="tin"><h2>🎫 Golden Ticket!</h2><small>Class reward unlocked</small><p id="tRew"></p><em id="tWhy"></em><div class="row"><button id="tClose">Hooray!</button></div></div></div>
   <div class="panel" id="intro" role="dialog" aria-labelledby="iTitle" hidden><div class="iwire" aria-hidden="true"></div><div class="ibody">
     <h2 id="iTitle">Welcome to Elf Watch!</h2>
     <p class="lead">Santa's elves are hiding in your classroom, and they only come out when it's quiet.</p>
@@ -493,16 +540,22 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
     <div class="row"><button id="hTest">Test the microphone</button></div>
     <label>Noise limit <span id="hvThr"></span><input type="range" id="hThr" min="5" max="95"></label>
     <label>Microphone sensitivity <span id="hvSens"></span><input type="range" id="hSens" min="-25" max="25"></label>
+    </div><div class="hint">
     <h3>Elves will appear after…</h3>
     <label>Quiet time for each new elf <span id="hvInt"></span><input type="range" id="hInt" min="10" max="300" step="5"></label>
     </div><div class="first hside">
     <div class="first hbk">
       <h3>Keep your elves safe</h3>
-      <p>Your elf collection is saved in this browser. If the browser is ever cleared, it's gone, so choose a backup folder (Documents, OneDrive or a staff drive). It then saves a copy every time a new elf visits. <b>Already have a backup?</b> Choose the same folder and your elves come straight back.</p>
+      <p>Your elves are saved in this browser, so clearing it would lose them. Choose a backup folder (Documents, OneDrive or a staff drive) and a copy is saved every time an elf visits. <b>Already have a backup?</b> Choose the same folder to bring your elves back.</p>
       <div class="row"><button id="hBkPick">Choose backup folder</button><button id="hBkFile">Load a backup file</button></div>
       <p class="note" id="hBk"></p>
     </div>
-    <p class="first hcog">Your class name and the weather are under the <b>cog</b> in the bottom corner. You can change all of these settings there later too.</p>
+    <p class="first hcog">Class name, weather and more live under the <b>cog</b> ⚙ later.</p>
+    </div>
+    <div class="hgold">
+      <label class="gtrow"><input type="checkbox" id="hGoldOn"> <b>🎫 Golden ticket</b> after <input type="number" id="hGoldLen" min="3" max="99"> elves in a row</label>
+      <input type="text" class="gtrew" id="hGoldRew" maxlength="60" placeholder="type the class reward, e.g. 10 minutes of golden time">
+      <p class="gtnote" id="hGoldNote">Type the reward, then tick the box.</p>
     </div>
     </div><div class="row hbtns"><button id="hLater">Not yet</button><button class="go" id="hGo">▶ Start listening</button></div>
   </div>
@@ -738,7 +791,7 @@ function santaBody(e, st){
 }
 
 /* ---------- state ---------- */
-const DEF = { thr:60, sens:0, int:60, grace:1.5, max:6, size:1.3, mode:'reset', sound:true };
+const DEF = { goldOn:false, goldReward:'', goldLen:22, thr:60, sens:0, int:60, grace:1.5, max:6, size:1.3, mode:'reset', sound:true };
 const set = Object.assign({}, DEF, store.get('settings', {}));
 let visited = store.get('visited', []).filter(v => ELVES[v.id]);
 let listening = false, practice = false, editing = false;
@@ -983,7 +1036,7 @@ function chooseNew(){
   return null;
 }
 function arrive(){
-  run++;
+  run++; flame(true);
   if (afterScare) { afterScare = false; unlock('comeback'); }
   if (new Date().getHours() < 9) unlock('early');
   if (WX.live && WX.kind === 'snow') unlock('snow');
@@ -991,6 +1044,7 @@ function arrive(){
   if (pool) {
     const e = pool[Math.floor(Math.random() * pool.length)];
     visited.push({ id: e.id, t: Date.now() }); store.set('visited', visited);
+    streakRewards();
     const n = visited.length; if (n >= 1) unlock('first'); if (n >= 25) unlock('census'); if (n >= 50) unlock('half'); if (n >= ELVES.length) unlock('full');
     if (e.tier === 'frost') unlock('ice'); if (e.tier === 'secret') unlock('santa');
     const head = e.tier === 'frost' ? '❄ A special elf has arrived!' : e.tier === 'secret' ? "★ One of Santa's own elves is here!" : 'A new elf has come to play!';
@@ -1001,7 +1055,7 @@ function arrive(){
   } else {
     const friends = visited.filter(v => ![...occ.values()].some(o => o.id === v.id));
     const v = friends.length ? friends[Math.floor(Math.random() * friends.length)] : visited[0];
-    if (v) { chime('common'); pop(v.id, { visitor: true }); }
+    if (v) { chime('common'); pop(v.id, { visitor: true }); streakRewards(); }
   }
 }
 let bannerTimer = 0;
@@ -1019,6 +1073,7 @@ function scare(){
   showBanner('Eek! Too loud!', set.mode === 'pause' ? 'The elves ran away. Get quiet and they will come back.' : 'The elves ran away. Get quiet to start a new streak.', 'loud', 3500);
   if (set.mode === 'reset') { calm = 0; prog = 0; run = 0; }
   if (set.mode === 'drop') { prog = 0; run = Math.max(0, run - 1); }
+  flame();
 }
 
 /* ---------- board ---------- */
@@ -1494,6 +1549,117 @@ function achieve(kind = 'first'){
     else { [784, 988, 1175, 1568].forEach((f, i) => tone(x, t + i * .11, f, .5, .06, 'triangle')); jingle(x, t + .45); } }
   clearTimeout(achT); achT = setTimeout(achGone, 10000);
 }
+
+/* ---------- streak rewards: flame, cracker jokes, golden ticket ---------- */
+function flame(bump){
+  const F = $('flame'); if (!F) return;
+  F.className = run >= 15 ? 'f4' : run >= 10 ? 'f3' : run >= 5 ? 'f2' : run >= 1 ? 'f1' : 'f0';
+  $('flameN').textContent = run;
+  if (bump && !calmMotion.matches) { F.classList.remove('bump'); void F.offsetWidth; F.classList.add('bump'); }
+}
+const JOKES = [
+  ["What do elves learn at school?", "The elf-abet!"],
+  ["Why was the snowman looking through the carrots?", "He was picking his nose!"],
+  ["What do you call an elf who sings?", "A wrapper!"],
+  ["What do snowmen eat for breakfast?", "Frosted flakes!"],
+  ["Why did Santa's helper go to the doctor?", "Because he had low elf-esteem!"],
+  ["What do you get if you cross a bell with a skunk?", "Jingle smells!"],
+  ["What's a reindeer's favourite game at a party?", "Musical chairs… with very big antlers!"],
+  ["Why are Christmas trees so bad at knitting?", "They keep dropping their needles!"],
+  ["What do you call a snowman with a six-pack?", "An abdominal snowman!"],
+  ["How does a sheep say Merry Christmas?", "Fleece Navidad!"],
+  ["What did one snowman say to the other?", "Can you smell carrots?"],
+  ["Why did the turkey join the band?", "Because it had the drumsticks!"],
+  ["What do you call Santa when he takes a break?", "Santa Pause!"],
+  ["What's an elf's favourite kind of music?", "Wrap music!"],
+  ["Who is never hungry at Christmas?", "The turkey, it's always stuffed!"],
+  ["What do angry mice send at Christmas?", "Cross-mouse cards!"],
+  ["What's the best thing to put in a Christmas pudding?", "Your spoon!"],
+  ["Why did the gingerbread man go to the doctor?", "He was feeling crummy!"],
+  ["What do you call a penguin in the desert?", "Lost!"],
+  ["How do snowmen get around?", "On their icicles!"],
+  ["What falls at the North Pole but never gets hurt?", "Snow!"],
+  ["What did the stamp say to the Christmas card?", "Stick with me and we'll go places!"],
+  ["Why do reindeer wear fur coats?", "Because they'd look silly in anoraks!"],
+  ["What kind of ball doesn't bounce?", "A snowball!"],
+  ["What do you call a cat on the beach at Christmas?", "Sandy Claws!"],
+  ["What do you call a greedy elf?", "Elfish!"],
+  ["What did the Christmas tree say to the bauble?", "Quit hanging around!"],
+  ["Why don't penguins fly?", "They can't afford the plane tickets!"],
+  ["What do you call an old snowman?", "Water!"],
+  ["How do you know Santa is good at karate?", "He has a black belt!"],
+  ["What do elves post on social media?", "Elfies!"],
+  ["Which of Santa's reindeer has the worst manners?", "Rude-olph!"],
+  ["What do you call a reindeer with no eyes?", "No idea!"],
+  ["Why was the elf so good at football?", "He was always on the elf side!"],
+  ["What's red and white and goes up and down?", "Santa stuck in a lift!"],
+  ["What does Santa do in his garden?", "Ho, ho, hoes!"],
+  ["Why did the snowman call his dog Frost?", "Because Frost bites!"],
+  ["What kind of photos do elves take?", "Elf-portraits!"],
+  ["What do snowmen call their children?", "Chill-dren!"],
+  ["Why did the elf put his bed in the fireplace?", "He wanted to sleep like a log!"],
+  ["What do you get if you eat Christmas decorations?", "Tinsel-itis!"],
+  ["Why does Santa go down the chimney?", "Because it soots him!"],
+  ["What did Adam say on the day before Christmas?", "It's Christmas, Eve!"],
+  ["Where do snowmen keep their money?", "In a snow bank!"],
+  ["What did the reindeer say before telling a joke?", "This one's going to sleigh you!"],
+  ["What's a polar bear's favourite cereal?", "Ice Krispies!"],
+  ["Why did the robin go to the library?", "He was looking for bookworms!"],
+  ["What goes 'oh oh oh'?", "Santa walking backwards!"]
+];
+function nextJoke(){
+  let bag; try { bag = JSON.parse(localStorage.getItem('elfmeter.jokes') || '[]'); } catch(e) { bag = []; }
+  bag = bag.filter(i => i < JOKES.length);
+  if (!bag.length) { bag = JOKES.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+  const i = bag.shift(); try { localStorage.setItem('elfmeter.jokes', JSON.stringify(bag)); } catch(e) {}
+  return JOKES[i];
+}
+const rewardQ = []; let rewardPoll = 0, rewardOpen = false;
+function reward(kind){ rewardQ.push({ kind, at: Date.now() }); if (!rewardPoll) rewardPoll = setInterval(rewardPump, 800); }
+function rewardPump(){
+  if (!rewardQ.length) { clearInterval(rewardPoll); rewardPoll = 0; return; }
+  const ready = !rewardOpen && !$('banner').classList.contains('on') && !document.body.classList.contains('intro') && $('hello').hidden && $('settings').hidden && $('book').hidden;
+  if (!ready || Date.now() - rewardQ[0].at < 5500) return;
+  const r = rewardQ.shift(); rewardOpen = true;
+  if (r.kind === 'joke') showCracker(); else showTicket();
+}
+function streakRewards(){  // called after each arrival; each milestone once per streak
+  if (run > 0 && run % 12 === 0 && !rareDone.has('j' + run)) { rareDone.add('j' + run); reward('joke'); }
+  if (set.goldOn && set.goldReward.trim() && run === (+set.goldLen || 22) && !rareDone.has('g')) { rareDone.add('g'); reward('gold'); }
+}
+function showCracker(){
+  const pool = ELVES.filter(e => e.tier === 'common'), e = pool[Math.floor(Math.random() * pool.length)];
+  $('cracker').querySelector('.elf').innerHTML = elfSVG(e); $('cracker').hidden = false;
+  const a = ac(); if (a) jingle(a, a.currentTime);
+}
+$('cracker').onclick = () => {
+  $('cracker').hidden = true;
+  confetti({ x: .5, y: .8, s: .12, d: 'up' }, 'common'); setTimeout(() => confetti({ x: .45, y: .78, s: .1, d: 'up' }, 'secret'), 120);
+  const a = ac(); if (a) { const t = a.currentTime; noise(a, t, .18, 2500, 600, .35, 'bandpass', .7); tone(a, t, 120, .15, .2); [784, 988, 1319].forEach((f, i) => tone(a, t + .2 + i * .09, f, .4, .05, 'triangle')); }
+  const [q, ans] = nextJoke(); $('jQ').textContent = q; $('jA').textContent = ans; $('jA').hidden = true; $('jReveal').hidden = false; $('jClose').hidden = true; $('joke').hidden = false;
+};
+$('jReveal').onclick = () => { $('jA').hidden = false; $('jReveal').hidden = true; $('jClose').hidden = false; const a = ac(); if (a) tone(a, a.currentTime, 1319, .3, .05); };
+$('jClose').onclick = () => { $('joke').hidden = true; rewardOpen = false; };
+function showTicket(){
+  $('tRew').textContent = set.goldReward.trim(); $('tWhy').textContent = `for ${+set.goldLen || 22} elves in one quiet streak!`;
+  $('ticket').hidden = false;
+  for (let i = 0; i < 3; i++) setTimeout(() => confetti({ x: .2 + i * .3, y: .5, s: .15, d: 'up' }, 'secret'), i * 250);
+  const a = ac(); if (a) { const t = a.currentTime; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(a, t + i * .13, f, i === 6 ? .9 : .3, .07, 'triangle')); jingle(a, t + 1); }
+}
+$('tClose').onclick = () => { $('ticket').hidden = true; rewardOpen = false; };
+// golden ticket settings live in two places (the opening sound check and Calibration > Sound)
+function goldSync(){ for (const p of ['h', 's']) { $(p + 'GoldOn').checked = !!set.goldOn; $(p + 'GoldLen').value = +set.goldLen || 22; if ($(p + 'GoldRew') !== document.activeElement) $(p + 'GoldRew').value = set.goldReward || ''; } }
+for (const p of ['h', 's']) {
+  const note = $(p + 'GoldNote'), def = note.textContent;
+  $(p + 'GoldOn').onchange = () => {
+    if ($(p + 'GoldOn').checked && !$(p + 'GoldRew').value.trim()) { $(p + 'GoldOn').checked = false; note.textContent = 'Type the reward in the box first, then tick it.'; note.classList.add('warn'); $(p + 'GoldRew').focus(); return; }
+    note.textContent = def; note.classList.remove('warn'); set.goldOn = $(p + 'GoldOn').checked; store.set('settings', set); goldSync();
+  };
+  $(p + 'GoldRew').oninput = () => { set.goldReward = $(p + 'GoldRew').value; if (!set.goldReward.trim()) set.goldOn = false; store.set('settings', set); goldSync(); };
+  $(p + 'GoldLen').onchange = () => { set.goldLen = Math.max(3, Math.min(99, Math.round(+$(p + 'GoldLen').value) || 22)); store.set('settings', set); goldSync(); };
+}
+goldSync(); flame();
+
 // achievements: each is remembered (with its date) once unlocked; toasts wait their turn and for the screen to be clear
 const achKey = k => ACH[k].key || 'elfmeter.ach.' + k;
 const achGot = k => { try { return localStorage.getItem(achKey(k)); } catch(e) { return null; } };
