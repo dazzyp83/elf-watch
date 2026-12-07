@@ -248,19 +248,14 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 @media (prefers-reduced-motion: reduce){#agrid .acard .medal,#agrid .acard.full{animation:none!important}}
 #regW.hint #bBook{animation:cogp .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){#ach{transition:none}#ach .medal{animation:none}}
-#flame{position:absolute;right:-6.2cqh;top:-1.8cqh;width:6cqh;height:7.8cqh;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .5s;pointer-events:auto}
-#flame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#flame .fo{fill:var(--fo);filter:drop-shadow(0 0 .8cqh var(--fg))}#flame .fi{fill:var(--fi)}
-#flame b{position:absolute;left:0;right:0;bottom:.6cqh;text-align:center;font-size:2.6cqh;line-height:1;color:#fff;text-shadow:0 0 .4cqh #000,0 .15cqh 0 #000}
-#flame.f0{--fo:#adb5bd;--fi:#dee2e6;--fg:transparent;transform:scale(.8)}
-#flame.f1{--fo:#f76707;--fi:#ffd43b;--fg:#ff922b;transform:scale(.95)}
-#flame.f2{--fo:#f59f00;--fi:#fff3bf;--fg:#ffd43b;transform:scale(1.12)}
-#flame.f3{--fo:#1c7ed6;--fi:#a5d8ff;--fg:#4dabf7;transform:scale(1.28)}
-#flame.f4{--fo:#ae3ec9;--fi:#ffdeeb;--fg:#e599f7;transform:scale(1.45)}
-#flame:not(.f0) svg{animation:flick .35s ease-in-out infinite alternate}#flame.f4 svg{animation-duration:.22s}
-#flame.bump{animation:fbump .6s ease-out}
-@keyframes flick{from{transform:scaleY(1) skewX(-2deg)}to{transform:scaleY(1.06) skewX(2deg)}}
-@keyframes fbump{40%{filter:brightness(1.6) drop-shadow(0 0 2cqh #fff)}}
+#runN{position:relative;display:inline-block;min-width:2.6cqh;text-align:center;font-weight:700;font-size:115%;color:hsl(var(--h,48) 100% var(--l,47%));text-shadow:0 .12cqh 0 rgba(90,40,0,.45),0 0 var(--g,0) rgba(255,214,10,var(--ga,0)),0 0 calc(var(--g,0) * 2) rgba(255,190,0,calc(var(--ga,0) * .7))}
+#runN.zero{color:#adb5bd;text-shadow:none}
+#runN.hot{animation:rflick 2.6s steps(1,end) infinite}
+#runN.bump{animation:rbump .6s ease-out}
+.sdash{opacity:.55}
+@keyframes rflick{0%,100%{filter:none}71%{filter:brightness(1.35)}73%{filter:brightness(.85)}75%{filter:brightness(1.5)}77%{filter:none}}
+@keyframes rbump{40%{transform:scale(1.45);filter:brightness(1.3)}}
+.spark{position:absolute;left:50%;top:40%;width:.7cqh;height:.7cqh;border-radius:50%;background:#fff3bf;box-shadow:0 0 .8cqh #ffd43b,0 0 1.6cqh #ff922b;pointer-events:none}
 #cracker{position:absolute;left:50%;bottom:4%;z-index:23;width:20cqh;margin-left:-10cqh;cursor:pointer;border:0;background:none;padding:0;animation:crIn .8s cubic-bezier(.3,1.5,.5,1) both}
 #cracker[hidden]{display:none}#cracker .elf{position:relative;inset:auto;transition:none;width:100%;aspect-ratio:100/160;animation:bob 1s ease-in-out infinite alternate}#cracker .elf svg{width:100%;display:block}
 #cracker .ck{position:absolute;left:-14%;right:-14%;top:58%;height:13%;animation:ckw .6s ease-in-out infinite alternate}
@@ -409,8 +404,8 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
   <div id="bgimg"></div>
   <div id="board">
     <div id="date"></div>
-    <div class="line"><span>Elf streak</span><strong id="streak">0:00</strong></div>
-    <div id="flame" class="f0" title="Elves earned in this quiet streak"><svg viewBox="0 0 40 52" aria-hidden="true"><path class="fo" d="M20 2C24 14 36 20 36 34a16 16 0 0 1-32 0c0-8 5-12 7-18 2 5 4 7 6 8 0-8 1-15 3-22z"/><path class="fi" d="M20 24c3 6 8 9 8 15a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-6 1-9z"/></svg><b id="flameN">0</b></div>
+    <div class="line"><span>Elf streak</span><strong id="streak">0:00</strong><span class="sdash">-</span><b id="runN" class="zero" title="Elves earned in this quiet streak">0</b></div>
+    
     <div class="line"><span>Next elf</span><div class="pbar"><i id="prog"></i></div><strong id="nextT">1:00</strong></div>
     <div class="meter" id="meter"><i id="fill"></i><b id="thr"></b></div>
   </div>
@@ -1572,12 +1567,29 @@ function achieve(kind = 'first'){
 }
 
 /* ---------- streak rewards: flame, cracker jokes, golden ticket ---------- */
-function flame(bump){
-  const F = $('flame'); if (!F) return;
-  F.className = run >= 15 ? 'f4' : run >= 10 ? 'f3' : run >= 5 ? 'f2' : run >= 1 ? 'f1' : 'f0';
-  $('flameN').textContent = run;
-  if (bump && !calmMotion.matches) { F.classList.remove('bump'); void F.offsetWidth; F.classList.add('bump'); }
+function flame(bump){  // streak count after the timer: yellow, through amber to red; glows from 10, flickers and sparks from 15
+  const N = $('runN'); if (!N) return;
+  N.textContent = run; N.classList.toggle('zero', run === 0);
+  const k = Math.min(1, Math.max(0, (run - 1) / 9));
+  N.style.setProperty('--h', (48 - 48 * k).toFixed(1)); N.style.setProperty('--l', (47 - 4 * k).toFixed(1) + '%');
+  const g = run >= 10 ? Math.min(1, (run - 9) / 15) : 0;
+  N.style.setProperty('--g', (0.6 + g * 1.6).toFixed(2) + 'cqh'); N.style.setProperty('--ga', run >= 10 ? (0.45 + g * 0.55).toFixed(2) : 0);
+  N.classList.toggle('hot', run >= 15 && !calmMotion.matches);
+  if (bump && !calmMotion.matches) { N.classList.remove('bump'); void N.offsetWidth; N.classList.add('bump'); setTimeout(() => N.classList.remove('bump'), 700); }
 }
+(function sparks(){
+  const N = $('runN');
+  if (N && run >= 15 && !calmMotion.matches && !document.hidden) {
+    const n = 2 + Math.min(4, Math.floor((run - 15) / 5));
+    for (let i = 0; i < n; i++) {
+      const sp = document.createElement('i'); sp.className = 'spark'; N.appendChild(sp);
+      const dx = (Math.random() - .5) * 5, dy = -2.5 - Math.random() * 3.5;
+      const an = sp.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx.toFixed(1)}cqh), calc(-50% + ${dy.toFixed(1)}cqh)) scale(.2)`, opacity: 0 }], { duration: 600 + Math.random() * 500, easing: 'ease-out' });
+      an.onfinish = () => sp.remove(); setTimeout(() => sp.remove(), 1500);
+    }
+  }
+  setTimeout(sparks, run >= 15 ? Math.max(900, 3500 - (run - 15) * 120) * (.6 + Math.random() * .8) : 2000);
+})();
 const JOKES = [
   ["What do elves learn at school?", "The elf-abet!"],
   ["Why was the snowman looking through the carrots?", "He was picking his nose!"],
