@@ -212,6 +212,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 #ach.wx{border-color:#ffd43b;background:linear-gradient(135deg,#5f3dc4,#1864ab 75%);box-shadow:0 0 3cqh rgba(255,212,59,.6),0 0 8cqh rgba(116,192,252,.45),0 .8cqh 0 rgba(0,0,0,.3)}
 #ach.wx .medal{background:radial-gradient(circle at 35% 30%,#fff,#e7f5ff 55%,#a5d8ff);box-shadow:inset 0 0 0 .5cqh #fff,0 0 3cqh rgba(165,216,255,1);animation:wxbob 1.6s ease-in-out infinite alternate}
 @keyframes wxbob{to{transform:translateY(-.8cqh) rotate(-6deg)}}
+#ach.board{border-color:#fff8e7;background:linear-gradient(135deg,#a8733f,#6b4320 75%);box-shadow:0 0 0 .35cqh #e03131,0 0 3cqh rgba(255,236,200,.6),0 .8cqh 0 rgba(0,0,0,.3)}
+#ach.board small{color:#ffe8cc}#ach.board .medal{background:radial-gradient(circle at 35% 30%,#fff,#fff4e6 55%,#ffd8a8);box-shadow:inset 0 0 0 .5cqh #fff,0 0 2.5cqh rgba(255,216,168,1);animation:pin .9s ease-in-out infinite alternate}
+@keyframes pin{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.05)}}
 #regW.hint #bBook{animation:cogp .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){#ach{transition:none}#ach .medal{animation:none}}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
@@ -1421,6 +1424,8 @@ const ACH = {
     icon: '<svg viewBox="0 0 64 64"><rect x="2" y="22" width="60" height="20" rx="3" fill="#2b2230"/><rect x="18" y="14" width="28" height="36" rx="5" fill="none" stroke="#f2b705" stroke-width="6"/><rect x="29" y="26" width="16" height="12" rx="2" fill="#2b2230"/><rect x="27" y="28" width="5" height="8" rx="1.5" fill="#f2b705"/></svg>' },
   wx: { title: 'Weather Wizard!', sub: 'Local forecast connected, now the elves can complain about the cold too.', cls: 'wx',
     icon: '<svg viewBox="0 0 64 64"><g stroke="#f08c00" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M8 12l4 4M40 12l-4 4M4 26h6"/></g><circle cx="24" cy="26" r="11" fill="#ffd43b" stroke="#f08c00" stroke-width="2.5"/><path d="M20 52h30a10 10 0 0 0 0-20 13 13 0 0 0-25-2 9 9 0 0 0-5 22z" fill="#fff" stroke="#4dabf7" stroke-width="2.5" stroke-linejoin="round"/><g fill="#74c0fc"><circle cx="28" cy="59" r="2.2"/><circle cx="38" cy="61" r="2.2"/><circle cx="48" cy="59" r="2.2"/></g></svg>' },
+  board: { title: 'Claimed &amp; Named', sub: 'Custom noticeboard set! The elves officially know who they are visiting today', cls: 'board',
+    icon: '<svg viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="40" rx="3" fill="#c8915a" stroke="#7a4f26" stroke-width="3"/><g fill="#a8733f"><circle cx="15" cy="20" r="1.5"/><circle cx="48" cy="44" r="1.5"/><circle cx="20" cy="45" r="1.5"/><circle cx="50" cy="19" r="1.5"/></g><rect x="17" y="22" width="30" height="20" rx="1.5" fill="#fff8e7" stroke="#d9c7a4" stroke-width="1.5" transform="rotate(-4 32 32)"/><g stroke="#e03131" stroke-width="2.5" stroke-linecap="round" transform="rotate(-4 32 32)"><path d="M22 30h20M22 36h13"/></g><circle cx="32" cy="21" r="4.5" fill="#e03131" stroke="#8a1c1c" stroke-width="1.5"/></svg>' },
   naughty: { title: 'Straight Onto the Naughty List!', sub: 'Congratulations, you just broke the sound barrier. The Elves have officially resigned', cls: 'naughty',
     icon: '<svg viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#fff8e7" stroke="#8a5a2b" stroke-width="2.5"/><rect x="10" y="4" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><rect x="10" y="52" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><g stroke="#b9a58a" stroke-width="2.5" stroke-linecap="round"><path d="M20 20h24M20 27h24M20 34h16"/></g><text x="32" y="49" text-anchor="middle" font-size="11" font-family="Patrick Hand,cursive" fill="#c92a2a" font-weight="700">NAUGHTY</text></svg>' }
 };
@@ -1431,7 +1436,8 @@ function achieve(kind = 'first'){
   if (A.ledger) $('regW').classList.add('hint');
   a.hidden = false; a.offsetWidth; a.classList.add('in');
   const x = ac(); if (x) { const t = x.currentTime;
-    if (kind === 'wx') { noise(x, t, 1.2, 300, 1400, .08, 'bandpass', .6); [659, 784, 988, 1319].forEach((f, i) => tone(x, t + .3 + i * .12, f, .5, .05)); }
+    if (kind === 'board') { noise(x, t, .05, 3000, 2000, .18, 'bandpass', 1); tone(x, t + .02, 180, .1, .12); [784, 1047, 1319].forEach((f, i) => tone(x, t + .25 + i * .12, f, .5, .06, 'triangle')); }
+    else if (kind === 'wx') { noise(x, t, 1.2, 300, 1400, .08, 'bandpass', .6); [659, 784, 988, 1319].forEach((f, i) => tone(x, t + .3 + i * .12, f, .5, .05)); }
     else if (kind === 'santa') { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(x, t + i * .09, f, .55, .06, 'triangle')); jingle(x, t + .5); jingle(x, t + .85); }
     else if (kind === 'ice') { icy(x, t); [1319, 1568, 1976, 2637].forEach((f, i) => tone(x, t + .2 + i * .1, f, .6, .05)); }
     else if (kind === 'naughty') [392, 370, 349, 294].forEach((f, i) => tone(x, t + i * .32, f, i === 3 ? .9 : .32, .07, 'sawtooth', i === 3 ? 262 : undefined));  // sad trombone
@@ -1440,7 +1446,7 @@ function achieve(kind = 'first'){
 }
 // hold a toast until the welcome/setup screens and any other toast are out of the way
 function achLater(kind){
-  const ready = () => !document.body.classList.contains('intro') && $('hello').hidden && $('ach').hidden;
+  const ready = () => !document.body.classList.contains('intro') && $('hello').hidden && $('settings').hidden && $('ach').hidden;
   if (ready()) return achieve(kind);
   const iv = setInterval(() => { if (ready()) { clearInterval(iv); setTimeout(() => achieve(kind), 1200); } }, 1500);
 }
@@ -1588,6 +1594,7 @@ function renderPoster(){
 }
 $('sPoster').value = set.poster || '';
 $('sPoster').oninput = () => { set.poster = $('sPoster').value; store.set('settings', set); renderPoster(); };
+$('sPoster').onchange = () => { if ($('sPoster').value.trim() && !localStorage.getItem('elfmeter.achBoard')) { try { localStorage.setItem('elfmeter.achBoard', '1'); } catch(e) {} achLater('board'); } };  // first custom noticeboard
 addEventListener('resize', renderPoster);
 document.fonts && document.fonts.ready.then(renderPoster);
 renderPoster();
