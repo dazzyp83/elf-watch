@@ -292,6 +292,16 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 @keyframes dsweep{from{transform:translate(var(--x1),var(--y1))}to{transform:translate(var(--x2),var(--y2))}}
 @keyframes dpulse{0%,100%{opacity:.42}50%{opacity:.62}}
 @keyframes dspin{to{transform:rotate(360deg)}}
+#dbg{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:60;width:270px;max-height:92vh;overflow:auto;font:13px/1.3 system-ui,sans-serif;color:#f8f9fa;background:rgba(20,22,40,.94);border:2px solid #ffd43b;border-radius:10px;padding:8px 10px 10px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#dbg.min{width:auto;padding:4px 8px}#dbg.min>:not(header){display:none}
+#dbg header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#ffd43b;cursor:pointer}
+#dbg p{margin:4px 0 6px;font-size:11.5px;opacity:.8}
+#dbg h4{margin:8px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a5d8ff}
+#dbg .r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#dbg button,#dbg select,#dbg input{font:12px system-ui,sans-serif;padding:3px 7px;border-radius:6px;border:1px solid #868e96;background:#343a40;color:#fff;cursor:pointer;box-shadow:none;min-height:0;margin:0}
+#dbg button:hover{background:#495057}#dbg button.on{background:#f59f00;color:#000}#dbg input{width:52px;cursor:text}#dbg select{max-width:170px}
+#dbg .warn{background:#c92a2a}
+#dbgTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:60;font:700 12px system-ui,sans-serif;color:#000;background:#ffd43b;padding:2px 10px;border-radius:0 0 8px 8px;pointer-events:none}
 #conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
 #conga .ce{position:absolute;left:0;top:0;width:15cqh;height:24cqh;will-change:transform}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
 #jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
@@ -609,6 +619,14 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 
 <script>
 {
+// debug mode (?debug in the address): everything is saved under separate keys, so a class's real elves, achievements and settings are never touched
+const DEBUG = /[?&]debug(=|&|$)/.test(location.search);
+const localStorage = !DEBUG ? window.localStorage : {
+  getItem: k => window.localStorage.getItem('elfdebug:' + k),
+  setItem: (k, v) => window.localStorage.setItem('elfdebug:' + k, v),
+  removeItem: k => window.localStorage.removeItem('elfdebug:' + k)
+};
+let dbgSpeed = 1, dbgTier = null;
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 
@@ -1044,6 +1062,7 @@ const rareDone = new Set(); let lastRun = 0;
 function chooseNew(){
   const seen = new Set(visited.map(v => v.id));
   const left = t => ELVES.filter(e => e.tier === t && !seen.has(e.id));
+  if (dbgTier) { const p = left(dbgTier); dbgTier = null; if (p.length) return p; }
   const c = left('common'), f = left('frost'), s = left('secret');
   // fixed rhythm within a quiet streak: every 10th elf is one of Santa's own, every other 5th is a special elf, the rest are common.
   // each milestone is rewarded once per streak, so a dip in the count (the "lose one elf" mode) can't repeat it
@@ -1141,7 +1160,7 @@ $('zoom').addEventListener('pointermove', ev => {
 /* ---------- main loop ---------- */
 let last = performance.now(), popCheck = 0, lastSec = -1;
 function frame(now){
-  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  const dt = Math.min(.25, (now - last) / 1000) * dbgSpeed; last = now;
   const on = (listening || practice) && !editing && !dancing && performance.now() > danceHold;
   const raw = on ? readLevel() : 0;
   level += (raw - level) * (raw > level ? .35 : .08);
@@ -1437,7 +1456,7 @@ const openLore = () => {
 };
 /* ---------- backups ---------- */
 const BK_FILE = 'elf-noiseometer-backup.json';
-function idb(){ return new Promise((ok, no) => { const r = indexedDB.open('elfmeter', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+function idb(){ return new Promise((ok, no) => { const r = indexedDB.open(DEBUG ? 'elfmeter-debug' : 'elfmeter', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function idbGet(k){ try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch(e) { return null; } }
 async function idbSet(k, v){ try { const db = await idb(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch(e) {} }
 let bkDir = null, bkOK = false, bkTimer = 0, bkLast = null;
@@ -1451,7 +1470,7 @@ function bkRefresh(){
   bkShow(`Backing up to the "${bkDir.name}" folder.` + (bkLast ? ` Last saved at ${bkLast.toLocaleTimeString('en-GB', { hour:'numeric', minute:'2-digit', hour12:true })} with ${visited.length} elves.` : ''));
 }
 async function bkWrite(){
-  if (!bkDir || !bkOK) return;
+  if (DEBUG || !bkDir || !bkOK) return;
   try {
     const fh = await bkDir.getFileHandle(BK_FILE, { create:true }), w = await fh.createWritable();
     await w.write(JSON.stringify(bkData(), null, 1)); await w.close(); bkLast = new Date(); bkRefresh();
@@ -1471,6 +1490,7 @@ function bkApply(d){
   return added;
 }
 async function bkPick(){
+  if (DEBUG) return bkShow('Backups are switched off in debug mode, so test elves never reach your real backup.', 'warn');
   if (!canFolder) return bkRefresh();
   try { bkDir = await showDirectoryPicker({ id:'elfbackup', mode:'readwrite' }); }
   catch(e) { if (e.name !== 'AbortError') bkShow("Folders can't be opened from this window. Open the downloaded file in Chrome or Edge to set up a backup folder.", 'warn'); return; }
@@ -2002,7 +2022,61 @@ addEventListener('resize', renderPoster);
 document.fonts && document.fonts.ready.then(renderPoster);
 renderPoster();
 
-bindSettings(); placeThr(); achRetro(); startUp(); 
+bindSettings(); placeThr(); achRetro(); startUp();
+/* ---------- debug panel (only with ?debug in the address) ---------- */
+if (DEBUG) {
+  const tag = document.createElement('div'); tag.id = 'dbgTag'; tag.textContent = 'DEBUG MODE: test data only'; document.body.appendChild(tag);
+  const D = document.createElement('div'); D.id = 'dbg';
+  D.innerHTML = `<header><span>🛠 Elf Watch debug</span><span id="dbgMin">–</span></header>
+  <p>Saved separately from your class's real elves, achievements and settings. Backups are off.</p>
+  <h4>Elves</h4>
+  <div class="r"><button data-d="next">Next elf now</button><button data-d="ice">Ice elf</button><button data-d="santa">Santa's elf</button></div>
+  <h4>Counts</h4>
+  <div class="r">Streak <input id="dbgRun" type="number" min="0" max="200" value="0"><button data-d="run">Set</button></div>
+  <div class="r" style="margin-top:4px">Elves collected <input id="dbgN" type="number" min="0" max="100" value="0"><button data-d="count">Set</button></div>
+  <h4>Rewards</h4>
+  <div class="r"><button data-d="joke">Cracker joke</button><button data-d="gold">Golden ticket</button><button data-d="dpop">Dance earned</button><button data-d="dance">Dance now</button></div>
+  <h4>Achievements</h4>
+  <div class="r"><select id="dbgAch"></select><button data-d="ach">Show</button></div>
+  <div class="r" style="margin-top:4px"><button data-d="achAll">Unlock all</button><button data-d="achNone">Lock all</button></div>
+  <h4>Noise and time</h4>
+  <div class="r"><button data-d="scare">Too loud! (scare)</button></div>
+  <div class="r" style="margin-top:4px">Speed <button data-s="1" class="on">1×</button><button data-s="12">12× (1 min = 5 s)</button><button data-s="60">60×</button></div>
+  <h4>Start again</h4>
+  <div class="r"><button data-d="welcome">Welcome screens</button><button data-d="fresh" class="warn">Fresh browser</button></div>
+  <div class="r" style="margin-top:4px"><button data-d="exit">Leave debug mode</button></div>`;
+  document.body.appendChild(D);
+  $('dbgAch').innerHTML = Object.keys(ACH).map(k => `<option value="${k}">${ACH[k].title.replace(/&amp;/g, '&')}</option>`).join('');
+  $('dbgMin').parentElement.onclick = () => D.classList.toggle('min');
+  const sync = () => { $('dbgRun').value = run; $('dbgN').value = visited.length; if (!$('book').hidden) renderBook(); };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const act = {
+    next(){ arrive(); prog = 0; },
+    ice(){ dbgTier = 'frost'; arrive(); prog = 0; },
+    santa(){ dbgTier = 'secret'; arrive(); prog = 0; },
+    run(){ run = lastRun = Math.max(0, Math.round(+$('dbgRun').value) || 0); flame(true); },
+    count(){ const n = Math.max(0, Math.min(ELVES.length, Math.round(+$('dbgN').value) || 0)), now = Date.now();
+      visited = shuffle(ELVES.map(e => e.id)).slice(0, n).map((id, i) => ({ id, t: now - (n - i) * 60000 })); store.set('visited', visited); },
+    joke(){ rewardOpen = true; showCracker(); },
+    gold(){ if (!(set.goldReward || '').trim()) set.goldReward = '10 minutes of golden time (test)'; rewardOpen = true; showTicket(); },
+    dpop(){ rewardOpen = true; showDancePop(); },
+    dance(){ if (!dancing) startDance(); },
+    ach(){ achieve($('dbgAch').value); },
+    achAll(){ Object.keys(ACH).forEach(k => unlock(k, true)); if (!$('agrid').hidden) renderAch(); },
+    achNone(){ Object.keys(ACH).forEach(k => localStorage.removeItem(achKey(k))); if (!$('agrid').hidden) renderAch(); },
+    scare(){ scare(); },
+    welcome(){ localStorage.removeItem('elfmeter.welcomed'); location.reload(); },
+    fresh(){ Object.keys(window.localStorage).filter(k => k.startsWith('elfdebug:')).forEach(k => window.localStorage.removeItem(k));
+      try { indexedDB.deleteDatabase('elfmeter-debug'); } catch(e) {} location.reload(); },
+    exit(){ location.href = location.pathname; }
+  };
+  D.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { dbgSpeed = +b.dataset.s; D.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); return; }
+    const f = act[b.dataset.d]; if (f) { f(); sync(); }
+  });
+  sync();
+} 
 requestAnimationFrame(frame);
 }
 </script>
