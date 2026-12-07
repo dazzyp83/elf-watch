@@ -176,6 +176,12 @@ button{cursor:pointer}
 #intro .ib{position:absolute;width:14px;height:20px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 12px 3px var(--c);transform:translate(-50%,-50%) rotate(var(--r));animation:twk 1.3s ease-in-out infinite alternate;animation-delay:var(--d)}
 #intro .ib::before{content:"";position:absolute;left:28%;top:-5px;width:44%;height:6px;background:#2b2230;border-radius:2px}
 @media (prefers-reduced-motion: reduce){#intro .ib{animation:none}}
+body.intro{background:linear-gradient(#4b525c,#7d858f 45%,#b9bfc6 85%,#d6dade)}
+body.intro #stage{background:transparent}body.intro #stage>:not(#intro){visibility:hidden}
+#isky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}#isky[hidden]{display:none}#stage{z-index:1}
+#isky i{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:var(--o);filter:blur(var(--b));animation:ifall var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes ifall{to{transform:translate(var(--x),108vh)}}
+@media (prefers-reduced-motion: reduce){#isky i{animation:none;top:var(--y)}}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
 #calMeter{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
 #calFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .1s linear}
@@ -275,6 +281,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<div id="isky" aria-hidden="true" hidden></div>
 <div id="stage">
   <canvas id="snow"></canvas>
   <div id="bgimg"></div>
@@ -1161,9 +1168,13 @@ const openHello = (first = false) => {
   $('intro').querySelector('.iwire').innerHTML = pts.map(([x, y, r], i) => `<span class="ib" style="left:${x}%;top:${y}%;--r:${r}deg;--c:${cols[i % cols.length]};--d:${(i % 4) * .33}s"></span>`).join(''); }
 const startUp = () => {
   if (localStorage.getItem('elfmeter.welcomed')) { openHello(false); return; }
+  const sky = $('isky'), R = (a, b) => a + Math.random() * (b - a);
+  sky.innerHTML = Array.from({length: 120}, () => { const z = R(.3, 1), w = (2 + z * 6).toFixed(1);
+    return `<i style="left:${R(-5, 100).toFixed(1)}%;width:${w}px;height:${w}px;--o:${(.45 + z * .55).toFixed(2)};--b:${z < .5 ? 1 : 0}px;--t:${(14 - z * 8).toFixed(1)}s;--d:-${R(0, 14).toFixed(1)}s;--x:${R(-12, 12).toFixed(1)}vw;--y:${R(0, 100).toFixed(0)}vh"></i>`; }).join('');
+  sky.hidden = false; document.body.classList.add('intro');
   $('intro').hidden = false; welcomeDone();  // the welcome is shown once; every later visit gets the sound check
 };
-const closeIntro = () => { if ($('intro').hidden) return false; $('intro').hidden = true; openHello(true); return true; };
+const closeIntro = () => { if ($('intro').hidden) return false; $('intro').hidden = true; $('isky').hidden = true; $('isky').innerHTML = ''; document.body.classList.remove('intro'); openHello(true); return true; };
 $('iGo').onclick = closeIntro;
 const closeHello = () => { if ($('hello').hidden) return; $('hello').hidden = true; $('setW').classList.remove('hint'); };
 $('hBkPick').onclick = () => bkPick();
