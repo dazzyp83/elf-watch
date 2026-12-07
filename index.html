@@ -1737,7 +1737,9 @@ function danceInit(){
 const danceElves = n => {
   const on = [...new Set([...occ.values()].map(o => o.id))], rest = visited.map(v => v.id).filter(id => !on.includes(id));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  return [...on, ...rest].filter((v, i, a) => a.indexOf(v) === i).slice(0, n).map(id => ELVES[id]);
+  const ids = [...on, ...rest].filter((v, i, a) => a.indexOf(v) === i).slice(0, n);
+  while (ids.length < Math.min(n, 5)) { const e = ELVES[Math.floor(Math.random() * ELVES.length)]; if (e.tier === 'common' && !ids.includes(e.id)) ids.push(e.id); }  // too few collected (e.g. in debug): borrow some
+  return ids.map(id => ELVES[id]);
 };
 function danceBtn(pop){
   const b = $('bDance'), e = danceElves(1)[0] || ELVES[0];
@@ -1747,17 +1749,18 @@ function danceBtn(pop){
 function showDancePop(){
   const P = $('dpop');
   P.querySelector('.dline').innerHTML = danceElves(5).map(e => `<div>${elfSVG(e)}</div>`).join('');
+  clearTimeout(P._t); P.getAnimations().forEach(a => a.cancel());  // a previous shrink must not linger on the next pop-up
   P.classList.remove('morph'); P.style.cssText = ''; P.hidden = false;
   confetti({ x: .5, y: .45, s: .12, d: 'up' }, 'common');
   const a = ac(); if (a) { const t = a.currentTime; [587, 784, 988, 1175, 988, 1175, 1568].forEach((f, i) => tone(a, t + i * .12, f, i === 6 ? .8 : .25, .06, 'triangle')); jingle(a, t + .9); }
-  setTimeout(danceMorph, 4500); P.onclick = danceMorph;
+  P._t = setTimeout(danceMorph, 4500); P.onclick = danceMorph;
 }
 function danceMorph(){
   const P = $('dpop'); if (P.hidden || P.classList.contains('morph')) return;
   const d = dState(); d.pending = false; d.ready = true; dSave(d);
   const b = $('bDance'); danceBtn(false); b.style.visibility = 'hidden';
   const from = P.getBoundingClientRect(), to = b.getBoundingClientRect();
-  let fin = false; const done = () => { if (fin) return; fin = true; P.hidden = true; P.classList.remove('morph'); P.style.cssText = ''; b.style.visibility = ''; danceBtn(true); rewardOpen = false;
+  let fin = false; const done = () => { if (fin) return; fin = true; clearTimeout(P._t); P.getAnimations().forEach(a => a.cancel()); P.hidden = true; P.classList.remove('morph'); P.style.cssText = ''; b.style.visibility = ''; danceBtn(true); rewardOpen = false;
     const a = ac(); if (a) { const t = a.currentTime; tone(a, t, 1568, .15, .05, 'triangle'); tone(a, t + .08, 2093, .3, .05, 'triangle'); } };
   if (calmMotion.matches || !P.animate) { done(); return; }
   P.classList.add('morph');
