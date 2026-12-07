@@ -187,6 +187,11 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 .ipk>div{position:absolute;inset:0;transform:translateY(100%)}.ifx{position:fixed;pointer-events:none;z-index:0;line-height:1;color:#e8fbff;text-shadow:0 0 .8vh #8fe3ff,0 0 1.6vh #c9f4ff}.ifx.d{border-radius:50%;background:#fff;box-shadow:0 0 1vh .3vh #a5ecff}.ifx.g{border-radius:50%;background:radial-gradient(circle,rgba(220,250,255,.9),rgba(140,220,255,.35) 40%,transparent 70%)}
 .ipk svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .4vh .6vh rgba(0,0,0,.35))}
 #ibell{position:fixed;left:2vh;bottom:2vh;z-index:3;font:inherit;font-size:2.4vh;padding:.8vh 1.8vh;border:.3vh solid #fff;border-radius:3vh;background:rgba(31,95,58,.85);color:#fff;cursor:pointer;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.3)}#ibell[hidden]{display:none}
+#hello:not(.back){width:min(980px,95%)}
+#hello:not(.back) .hbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:26px;align-content:start}
+#hello:not(.back) .hbody>h2,#hello:not(.back) .hbody>p{grid-column:1/-1}
+#hello:not(.back) h3{margin-top:8px}#hello:not(.back) label{margin:5px 0}#hello:not(.back) .hside{display:flex;flex-direction:column}#hello:not(.back) .hbk{margin-top:12px}
+@media (max-width:720px){#hello:not(.back) .hbody{display:block}}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
 #calMeter{position:relative;height:18px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}
 #calFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);transition:width .1s linear}
@@ -424,6 +429,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
     <h2 id="hTitle">Welcome to Elf Watch!</h2>
     <p class="first">Let's get your classroom ready for the elves.</p>
     <p class="again">A quick sound check for this room and class before the elves come out.</p>
+    <div class="hcal">
     <h3>How loud is too loud?</h3>
     <p class="note">Press <b>Test the microphone</b> and let the class work as normal. Move the noise limit so the bar stays just under the line during quiet work.</p>
     <div class="hm" aria-hidden="true"><i id="hFill"></i><b id="hLine"></b></div>
@@ -432,6 +438,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
     <label>Microphone sensitivity <span id="hvSens"></span><input type="range" id="hSens" min="-25" max="25"></label>
     <h3>Elves will appear after…</h3>
     <label>Quiet time for each new elf <span id="hvInt"></span><input type="range" id="hInt" min="10" max="300" step="5"></label>
+    </div><div class="first hside">
     <div class="first hbk">
       <h3>Keep your elves safe</h3>
       <p>Your elf collection is saved in this browser. If the browser is ever cleared, it's gone, so choose a backup folder (Documents, OneDrive or a staff drive). It then saves a copy every time a new elf visits. <b>Already have a backup?</b> Choose the same folder and your elves come straight back.</p>
@@ -439,6 +446,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
       <p class="note" id="hBk"></p>
     </div>
     <p class="first hcog">Your class name and the weather are under the <b>cog</b> in the bottom corner. You can change all of these settings there later too.</p>
+    </div>
     </div><div class="row hbtns"><button id="hLater">Not yet</button><button class="go" id="hGo">▶ Start listening</button></div>
   </div>
   <div class="panel" id="lore" role="dialog" aria-labelledby="loreT" hidden><div class="paper">
