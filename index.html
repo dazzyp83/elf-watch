@@ -300,7 +300,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 #dbg .r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #dbg button,#dbg select,#dbg input{font:12px system-ui,sans-serif;padding:3px 7px;border-radius:6px;border:1px solid #868e96;background:#343a40;color:#fff;cursor:pointer;box-shadow:none;min-height:0;margin:0}
 #dbg button:hover{background:#495057}#dbg button.on{background:#f59f00;color:#000}#dbg input{width:52px;cursor:text}#dbg select{max-width:170px}
-#dbg .warn{background:#c92a2a}
+#dbg .warn{background:#c92a2a}#dbg small.ver{font-weight:400;color:#ced4da;margin-left:4px}#dbg p.ver{margin:2px 0 0;color:#ffd43b;opacity:1}
 #dbgTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:60;font:700 12px system-ui,sans-serif;color:#000;background:#ffd43b;padding:2px 10px;border-radius:0 0 8px 8px;pointer-events:none}
 #conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
 #conga{transition:opacity 1s}#conga.out{opacity:0}#conga .ce{position:absolute;left:0;top:0;width:17cqh;height:27.2cqh;will-change:transform;filter:drop-shadow(0 0 .9cqh rgba(255,255,255,.55))}#conga .ce[hidden]{display:none}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
@@ -620,6 +620,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 <script>
 {
 // debug mode (?debug in the address): everything is saved under separate keys, so a class's real elves, achievements and settings are never touched
+const APP_VERSION = '1.41', APP_BUILT = '7 Dec 2026';  // stamped by the build: 1.<pull request number>
 const DEBUG = /[?&]debug(=|&|$)/.test(location.search);
 const localStorage = !DEBUG ? window.localStorage : {
   getItem: k => window.localStorage.getItem('elfdebug:' + k),
@@ -2073,7 +2074,8 @@ bindSettings(); placeThr(); achRetro(); startUp();
 if (DEBUG) {
   const tag = document.createElement('div'); tag.id = 'dbgTag'; tag.textContent = 'DEBUG MODE: test data only'; document.body.appendChild(tag);
   const D = document.createElement('div'); D.id = 'dbg';
-  D.innerHTML = `<header><span>🛠 Elf Watch debug</span><span id="dbgMin">–</span></header>
+  D.innerHTML = `<header><span>🛠 Elf Watch debug <small class="ver">v${APP_VERSION}</small></span><span id="dbgMin">–</span></header>
+  <p class="ver">Version ${APP_VERSION}, built ${APP_BUILT}</p>
   <p>Saved separately from your class's real elves, achievements and settings. Backups are off.</p>
   <h4>Elves</h4>
   <div class="r"><button data-d="next">Next elf now</button><button data-d="ice">Ice elf</button><button data-d="santa">Santa's elf</button></div>
