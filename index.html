@@ -179,6 +179,7 @@ button{cursor:pointer}
 body.intro{background:linear-gradient(#4b525c,#7d858f 45%,#b9bfc6 85%,#d6dade)}
 body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hello){visibility:hidden}
 #isky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}#isky[hidden]{display:none}#stage{z-index:1}
+#idrift{position:absolute;left:0;bottom:0;width:100%;height:20vh;z-index:1}
 #isky i{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:var(--o);filter:blur(var(--b));animation:ifall var(--t) linear infinite;animation-delay:var(--d)}
 @keyframes ifall{to{transform:translate(var(--x),108vh)}}
 @media (prefers-reduced-motion: reduce){#isky i{animation:none;top:var(--y)}}
@@ -1223,12 +1224,41 @@ function icyPuff(x, y, r){
   const a = ac(); if (a && a.state === 'running') icy(a, a.currentTime);
 }
 $('ibell').onclick = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume().then(() => { sleighBells(); }); } catch(e) {} $('ibell').hidden = true; };
-const skyOff = () => { clearTimeout(peekT); $('ibell').hidden = true; $('isky').hidden = true; $('isky').innerHTML = ''; document.body.classList.remove('intro'); };
+// snow settles into a drift along the bottom while the snowy sky is up
+let driftRAF = 0;
+function startDrift(){
+  const cv = document.createElement('canvas'); cv.id = 'idrift'; $('isky').appendChild(cv);
+  const N = 160, h = new Float32Array(N), cx = cv.getContext('2d');
+  for (let i = 0; i < N; i++) h[i] = .08 + .04 * Math.sin(i * .21) + .03 * Math.sin(i * .07 + 1);
+  let last = performance.now();
+  const draw = now => {
+    const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (!calmMotion.matches) {
+      for (let k = 0; k < 3; k++) {  // flakes landing: small bumps that grow the drift (fills over a few minutes)
+        const c = Math.random() * N, w = 3 + Math.random() * 8, amt = dt * .018 * (1 - h[Math.floor(c)] / .95);
+        for (let i = Math.max(0, Math.floor(c - w * 2)); i < Math.min(N, c + w * 2); i++) h[i] += amt * Math.exp(-(((i - c) / w) ** 2));
+      }
+      for (let i = 1; i < N - 1; i++) h[i] += (h[i - 1] + h[i + 1] - 2 * h[i]) * .02;  // settle
+    } else for (let i = 0; i < N; i++) h[i] = Math.max(h[i], .35 + .08 * Math.sin(i * .12));
+    cx.clearRect(0, 0, W, H);
+    const pts = Array.from({length: N}, (_, i) => [i / (N - 1) * W, H - Math.min(.95, h[i]) * H]);
+    cx.beginPath(); cx.moveTo(0, H); cx.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < N; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; cx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2); }
+    cx.lineTo(W, pts[N - 1][1]); cx.lineTo(W, H); cx.closePath();
+    const g = cx.createLinearGradient(0, H * .2, 0, H); g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#eef5fb'); g.addColorStop(1, '#cfdde9');
+    cx.fillStyle = g; cx.shadowColor = 'rgba(40,60,90,.35)'; cx.shadowBlur = 12; cx.shadowOffsetY = -2; cx.fill();
+    cx.shadowColor = 'transparent'; cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 2; cx.stroke();
+    driftRAF = requestAnimationFrame(draw);
+  };
+  driftRAF = requestAnimationFrame(draw);
+}
+const skyOff = () => { cancelAnimationFrame(driftRAF); clearTimeout(peekT); $('ibell').hidden = true; $('isky').hidden = true; $('isky').innerHTML = ''; document.body.classList.remove('intro'); };
 const skyOn = () => {
   const sky = $('isky'), R = (a, b) => a + Math.random() * (b - a);
   sky.innerHTML = Array.from({length: 120}, () => { const z = R(.3, 1), w = (2 + z * 6).toFixed(1);
     return `<i style="left:${R(-5, 100).toFixed(1)}%;width:${w}px;height:${w}px;--o:${(.45 + z * .55).toFixed(2)};--b:${z < .5 ? 1 : 0}px;--t:${(14 - z * 8).toFixed(1)}s;--d:-${R(0, 14).toFixed(1)}s;--x:${R(-12, 12).toFixed(1)}vw;--y:${R(0, 100).toFixed(0)}vh"></i>`; }).join('');
   sky.hidden = false; document.body.classList.add('intro');
+  startDrift();
   peekSoon(3000); if (set.sound && !(actx && actx.state === 'running')) $('ibell').hidden = false;
 };
 const startUp = () => {
