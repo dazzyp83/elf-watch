@@ -272,6 +272,24 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 #joke small{display:block;font-size:2.4cqh;letter-spacing:.12em;text-transform:uppercase;color:#c92a2a}
 #joke p{font-size:4.4cqh;line-height:1.2;margin:1.5cqh 0}#joke .ans{color:#1f6b3f;font-size:4.8cqh}
 #joke .row,#ticket .row{justify-content:center;display:flex;gap:1.5cqh;margin-top:2cqh}#joke button,#ticket button{font-size:2.8cqh;padding:.6cqh 2.6cqh}
+#dpop{position:absolute;left:50%;top:50%;z-index:26;width:min(84cqh,90%);transform:translate(-50%,-50%);text-align:center;padding:3cqh 4cqh 3.4cqh;border-radius:3cqh;color:#fff;border:.6cqh solid #ffd43b;background:radial-gradient(circle at 50% 0,#9c36b5,#5f3dc4 55%,#3b1f87);box-shadow:0 0 6cqh rgba(204,93,232,.7),0 1cqh 0 rgba(0,0,0,.3);animation:zin .6s cubic-bezier(.3,1.5,.5,1)}
+#dpop[hidden],#bDance[hidden]{display:none}
+#dpop small{display:block;font-size:2.4cqh;letter-spacing:.14em;text-transform:uppercase;color:#ffd43b}
+#dpop h2{margin:.6cqh 0 0;font-size:5.6cqh;line-height:1.1;color:#fff}
+#dpop p{font-size:2.8cqh;margin:1.2cqh 0 0;opacity:.95}
+#dpop .dline{display:flex;justify-content:center;gap:.5cqh;height:17cqh;margin-top:1.4cqh}
+#dpop .dline div{width:10.6cqh;animation:dhop .47s ease-in-out infinite alternate}#dpop .dline div:nth-child(2n){animation-delay:-.235s}
+#dpop .dline svg{width:100%;height:100%;display:block}
+#dpop.morph{overflow:hidden}#dpop.morph *{opacity:0}
+@keyframes dhop{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-1.6cqh) rotate(7deg)}}
+#bDance{position:absolute;left:2.5%;bottom:3.5%;z-index:23;display:flex;align-items:center;gap:1cqh;font-size:3.6cqh;padding:.8cqh 3cqh .8cqh 1cqh;border-radius:6cqh;color:#fff;border:.5cqh solid #ffd43b;background:linear-gradient(135deg,#be4bdb,#5f3dc4);box-shadow:0 0 3cqh rgba(204,93,232,.8),0 .7cqh 0 rgba(0,0,0,.3);cursor:pointer;animation:dglow 1.2s ease-in-out infinite alternate}
+#bDance .de{width:6.5cqh;height:10cqh;margin:-3cqh 0 -.4cqh;animation:dhop .47s ease-in-out infinite alternate}#bDance .de svg{width:100%;height:100%;display:block}
+#bDance.pop{animation:dpopin .5s cubic-bezier(.3,1.6,.5,1),dglow 1.2s ease-in-out .5s infinite alternate}
+@keyframes dglow{to{box-shadow:0 0 5.5cqh rgba(255,212,59,.95),0 .7cqh 0 rgba(0,0,0,.3)}}
+@keyframes dpopin{from{transform:scale(.3)}}
+body.hasDance #ach{bottom:calc(6% + 12cqh)}
+#conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
+#conga .ce{position:absolute;left:0;top:0;width:15cqh;height:24cqh;will-change:transform}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
 #jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
 #ticket{width:min(96cqh,92%);padding:4cqh 6cqh;color:#5c3d00;background:linear-gradient(120deg,#f9d976,#f2b705 35%,#fff3bf 50%,#e0a800 65%,#f9d976);background-size:250% 250%;animation:zin .6s cubic-bezier(.3,1.5,.5,1),holo 3s linear infinite alternate;border-radius:2cqh;box-shadow:0 0 8cqh rgba(255,215,100,.95),0 1.2cqh 0 rgba(0,0,0,.3);-webkit-mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
 #ticket .tin{border:.4cqh dashed rgba(92,61,0,.5);border-radius:1.4cqh;padding:2.4cqh 3cqh}
@@ -518,6 +536,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
   <button id="cracker" hidden aria-label="Pull the cracker"><div class="elf"></div><svg class="ck" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 3l14 4v6L2 17zM118 3l-14 4v6l14 4z" fill="#c92a2a" stroke="#7a1010" stroke-width="1.5"/><rect x="16" y="4" width="88" height="12" rx="4" fill="#d62828" stroke="#7a1010" stroke-width="1.5"/><g fill="#ffd43b"><rect x="30" y="4" width="6" height="12"/><rect x="57" y="4" width="6" height="12"/><rect x="84" y="4" width="6" height="12"/></g></svg><span class="bub">Pull my cracker!</span></button>
   <div id="joke" role="dialog" aria-live="polite" hidden><small>🎉 Cracker joke!</small><p id="jQ"></p><p class="ans" id="jA" hidden></p><div class="row"><button id="jReveal">Tell us the answer!</button><button id="jClose" hidden>Close</button></div></div>
   <div id="ticket" role="dialog" aria-live="polite" hidden><div class="tin"><h2>🎫 Golden Ticket!</h2><small>Class reward unlocked</small><p id="tRew"></p><em id="tWhy"></em><div class="row"><button id="tClose">Hooray!</button></div></div></div>
+  <div id="dpop" role="dialog" aria-live="polite" hidden><small>Well done!</small><h2>You've earned a special elf dance!</h2><div class="dline"></div><p>Press the <b>Dance</b> button whenever you're ready for a brain break.</p></div>
+  <button id="bDance" hidden aria-label="Start the elf dance"><span class="de"></span>Dance!</button>
+  <div id="conga" aria-hidden="true" hidden></div>
   <div class="panel" id="intro" role="dialog" aria-labelledby="iTitle" hidden><div class="iwire" aria-hidden="true"></div><div class="ibody">
     <h2 id="iTitle">Welcome to Elf Watch!</h2>
     <p class="lead">Santa's elves are hiding in your classroom, and they only come out when it's quiet.</p>
@@ -1043,7 +1064,7 @@ function arrive(){
   const pool = chooseNew();
   if (pool) {
     const e = pool[Math.floor(Math.random() * pool.length)];
-    visited.push({ id: e.id, t: Date.now() }); store.set('visited', visited);
+    visited.push({ id: e.id, t: Date.now() }); store.set('visited', visited); danceCheck();
     streakRewards();
     const n = visited.length; if (n >= 1) unlock('first'); if (n >= 25) unlock('census'); if (n >= 50) unlock('half'); if (n >= ELVES.length) unlock('full');
     if (e.tier === 'frost') unlock('ice'); if (e.tier === 'secret') unlock('santa');
@@ -1116,7 +1137,7 @@ $('zoom').addEventListener('pointermove', ev => {
 let last = performance.now(), popCheck = 0, lastSec = -1;
 function frame(now){
   const dt = Math.min(.25, (now - last) / 1000); last = now;
-  const on = (listening || practice) && !editing;
+  const on = (listening || practice) && !editing && !dancing;
   const raw = on ? readLevel() : 0;
   level += (raw - level) * (raw > level ? .35 : .08);
   const loud = level > set.thr;
@@ -1618,10 +1639,10 @@ const rewardQ = []; let rewardPoll = 0, rewardOpen = false;
 function reward(kind){ rewardQ.push({ kind, at: Date.now() }); if (!rewardPoll) rewardPoll = setInterval(rewardPump, 800); }
 function rewardPump(){
   if (!rewardQ.length) { clearInterval(rewardPoll); rewardPoll = 0; return; }
-  const ready = !rewardOpen && !$('banner').classList.contains('on') && !document.body.classList.contains('intro') && $('hello').hidden && $('settings').hidden && $('book').hidden;
+  const ready = !rewardOpen && !$('banner').classList.contains('on') && !document.body.classList.contains('intro') && $('hello').hidden && $('settings').hidden && $('book').hidden && $('ach').hidden && !dancing;
   if (!ready || Date.now() - rewardQ[0].at < 5500) return;
   const r = rewardQ.shift(); rewardOpen = true;
-  if (r.kind === 'joke') showCracker(); else showTicket();
+  if (r.kind === 'joke') showCracker(); else if (r.kind === 'dance') showDancePop(); else showTicket();
 }
 function streakRewards(){  // called after each arrival; each milestone once per streak
   if (run > 0 && run % 12 === 0 && !rareDone.has('j' + run)) { rareDone.add('j' + run); reward('joke'); }
@@ -1658,7 +1679,99 @@ for (const p of ['h', 's']) {
   $(p + 'GoldRew').oninput = () => { set.goldReward = $(p + 'GoldRew').value; if (!set.goldReward.trim()) set.goldOn = false; store.set('settings', set); goldSync(); };
   $(p + 'GoldLen').onchange = () => { set.goldLen = Math.max(3, Math.min(99, Math.round(+$(p + 'GoldLen').value) || 22)); store.set('settings', set); goldSync(); };
 }
-goldSync(); flame();
+// elf dance: earned every 30 elves collected in total; the pop-up shrinks into a Dance button that staff press when ready
+const DANCE_EVERY = 30; let dancing = false;
+const dState = () => { try { return JSON.parse(localStorage.getItem('elfmeter.dance')) || { earned: 0, ready: false }; } catch(e) { return { earned: 0, ready: false }; } };
+const dSave = d => { try { localStorage.setItem('elfmeter.dance', JSON.stringify(d)); } catch(e) {} };
+function danceCheck(){
+  const d = dState(), m = Math.floor(visited.length / DANCE_EVERY) * DANCE_EVERY;
+  if (m >= DANCE_EVERY && m > d.earned) { d.earned = m; d.pending = true; dSave(d); reward('dance'); }
+}
+function danceInit(){
+  const d = dState();
+  if (d.pending) reward('dance'); else if (d.ready) danceBtn(false);
+  danceCheck();
+}
+const danceElves = n => {
+  const on = [...new Set([...occ.values()].map(o => o.id))], rest = visited.map(v => v.id).filter(id => !on.includes(id));
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return [...on, ...rest].filter((v, i, a) => a.indexOf(v) === i).slice(0, n).map(id => ELVES[id]);
+};
+function danceBtn(pop){
+  const b = $('bDance'), e = danceElves(1)[0] || ELVES[0];
+  b.querySelector('.de').innerHTML = elfSVG(e); b.hidden = false; document.body.classList.add('hasDance');
+  b.classList.remove('pop'); if (pop) { void b.offsetWidth; b.classList.add('pop'); }
+}
+function showDancePop(){
+  const P = $('dpop');
+  P.querySelector('.dline').innerHTML = danceElves(5).map(e => `<div>${elfSVG(e)}</div>`).join('');
+  P.classList.remove('morph'); P.style.cssText = ''; P.hidden = false;
+  confetti({ x: .5, y: .45, s: .12, d: 'up' }, 'common');
+  const a = ac(); if (a) { const t = a.currentTime; [587, 784, 988, 1175, 988, 1175, 1568].forEach((f, i) => tone(a, t + i * .12, f, i === 6 ? .8 : .25, .06, 'triangle')); jingle(a, t + .9); }
+  setTimeout(danceMorph, 4500); P.onclick = danceMorph;
+}
+function danceMorph(){
+  const P = $('dpop'); if (P.hidden || P.classList.contains('morph')) return;
+  const d = dState(); d.pending = false; d.ready = true; dSave(d);
+  const b = $('bDance'); danceBtn(false); b.style.visibility = 'hidden';
+  const from = P.getBoundingClientRect(), to = b.getBoundingClientRect();
+  let fin = false; const done = () => { if (fin) return; fin = true; P.hidden = true; P.classList.remove('morph'); P.style.cssText = ''; b.style.visibility = ''; danceBtn(true); rewardOpen = false;
+    const a = ac(); if (a) { const t = a.currentTime; tone(a, t, 1568, .15, .05, 'triangle'); tone(a, t + .08, 2093, .3, .05, 'triangle'); } };
+  if (calmMotion.matches || !P.animate) { done(); return; }
+  P.classList.add('morph');
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+  const an = P.animate([
+    { transform: 'translate(-50%,-50%)', width: from.width + 'px', height: from.height + 'px', borderRadius: '3cqh' },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`, width: to.width + 'px', height: to.height + 'px', borderRadius: '6cqh', padding: '0' }
+  ], { duration: 900, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' });
+  const a = ac(); if (a) { const t = a.currentTime; tone(a, t, 1200, .8, .04, 'sine', 300); }
+  an.onfinish = done; setTimeout(done, 1000);  // in case the animation is held up (e.g. a background tab)
+}
+$('bDance').onclick = () => { if (!dancing) startDance(); };
+function congaTune(a, t0, secs){
+  const bt = 60 / 128, m = n => 440 * 2 ** ((n - 69) / 12);
+  const bars = [
+    [[67,.5],[71,.5],[74,1],[71,.5],[74,.5],[79,1]], [[78,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1]],
+    [[69,.5],[72,.5],[76,1],[72,.5],[76,.5],[81,1]], [[79,.5],[78,.5],[76,.5],[74,.5],[72,1.5],[0,.5]],
+    [[71,.75],[71,.25],[74,.5],[71,.5],[67,1],[69,1]], [[72,.75],[72,.25],[76,.5],[72,.5],[69,1],[71,1]],
+    [[74,.5],[76,.5],[78,.5],[79,.5],[81,.5],[78,.5],[74,1]], [[79,.5],[74,.5],[71,.5],[74,.5],[79,1.5],[0,.5]]];
+  const bass = [43, 38, 45, 38, 43, 48, 38, 43];
+  let t = t0, b = 0;
+  while (t < t0 + secs - 4 * bt) {
+    const bar = bars[b % 8], r = bass[b % 8];
+    let u = t; for (const [n, d] of bar) { if (n) tone(a, u, m(n), d * bt * .9, .05, 'square'); u += d * bt; }
+    [r, r + 7, r, r + 7].forEach((n, i) => tone(a, t + i * bt, m(n), bt * .8, .09, 'triangle'));
+    for (let i = 0; i < 4; i++) noise(a, t + i * bt + bt / 2, .05, 6000, 4000, .05, 'highpass', 1);  // off-beat shaker
+    noise(a, t + 3.5 * bt, .08, 900, 500, .12, 'bandpass', 2);  // the conga kick on "four-and"
+    t += 4 * bt; b++;
+  }
+  [67, 71, 74, 79].forEach(n => tone(a, t, m(n), 1.4, .05, 'triangle')); jingle(a, t + .1);
+}
+function startDance(){
+  const d = dState(); d.ready = false; dSave(d);
+  $('bDance').hidden = true; document.body.classList.remove('hasDance');
+  const C = $('conga'), team = danceElves(10); if (!team.length) return;
+  dancing = true; C.innerHTML = team.map(e => `<div class="ce">${elfSVG(e)}</div>`).join(''); C.hidden = false;
+  showBanner('💃 Elf conga!', 'Everybody join in the dance!', 'secret', 3500);
+  const SECS = 20, bt = 60 / 128, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
+  const els = [...C.children], W = $('stage').clientWidth, H = $('stage').clientHeight, ew = els[0].offsetWidth, gap = ew * .72;
+  const len = W + ew * 2 + gap * els.length, lap = SECS / 2, t0 = performance.now();
+  confetti({ x: .1, y: .7, s: .1, d: 'up' }, 'common');
+  setTimeout(() => { C.hidden = true; C.innerHTML = ''; dancing = false; confetti({ x: .5, y: .6, s: .14, d: 'up' }, 'secret'); }, SECS * 1000);
+  function step(){
+    const T = (performance.now() - t0) / 1000;
+    if (!dancing) return;
+    const back = T >= lap, f = (back ? T - lap : T) / lap, beat = T / bt, y0 = back ? H * .5 : H * .66;
+    els.forEach((el, i) => {
+      const lead = f * len - ew, x = lead - i * gap, px = back ? W - x - ew : x;
+      const hop = Math.abs(Math.sin(Math.PI * beat)) * H * .03, kick = (Math.floor(beat) % 4 === 3) ? (i % 2 ? -14 : 14) : (Math.floor(beat) % 2 ? -6 : 6);
+      el.style.transform = `translate(${px.toFixed(1)}px,${(y0 - hop).toFixed(1)}px) scaleX(${back ? -1 : 1}) rotate(${kick}deg)`;
+    });
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+goldSync(); flame(); danceInit();
 
 // achievements: each is remembered (with its date) once unlocked; toasts wait their turn and for the screen to be clear
 const achKey = k => ACH[k].key || 'elfmeter.ach.' + k;
