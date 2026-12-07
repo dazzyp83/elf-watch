@@ -1515,7 +1515,7 @@ function achRetro(){  // conditions already met before these achievements existe
   if (n >= 1) unlock('first', true); if (n >= 25) unlock('census', true); if (n >= 50) unlock('half', true); if (n >= ELVES.length) unlock('full', true);
   if (has('frost')) unlock('ice', true); if (has('secret')) unlock('santa', true);
   if ((set.poster || '').trim()) unlock('board', true);
-  if (set.place && set.wx !== 'snow') unlock('wx', true);
+  if (set.place && set.place.name !== 'your area' && set.wx !== 'snow') unlock('wx', true);
 }
 const achGone = () => { const a = $('ach'); a.classList.remove('in'); setTimeout(() => { if (!a.classList.contains('in')) a.hidden = true; }, 800); };
 $('ach').onclick = () => { achGone(); if (ACH[achKind].ledger && $('book').hidden) openBook(); };
@@ -1639,7 +1639,6 @@ async function loadWeather(){
       clouds: kind === 'clear' ? Math.min(.3, (+c.cloud_cover || 0) / 100) : kind === 'cloud' ? Math.max(.5, (+c.cloud_cover || 60) / 100) : kind === 'fog' ? .8 : .9,
       wind: Math.min(1, (+c.wind_speed_10m || 0) / 50) });
     $('wxNote').textContent = `Weather: ${label.toLowerCase()} in ${pl.name}. Updates every 15 minutes.`;
-    unlock('wx');  // first live forecast
   } catch(e) { snowy(`Couldn't reach the weather service, so it's snowing for now. I'll try again in 15 minutes.`); }
 }
 function askLocation(user){
@@ -1659,6 +1658,7 @@ $('bTown').onclick = async () => {
     const r = d.results && d.results[0]; if (!r) { $('wxNote').textContent = `Couldn't find "${q}". Try a nearby city.`; return; }
     set.place = { name: r.name + (r.admin1 ? ', ' + r.admin1 : ''), lat: +(+r.latitude).toFixed(2), lon: +(+r.longitude).toFixed(2) };
     set.wx = 'live'; $('sWx').value = 'live'; $('sTown').value = set.place.name; store.set('settings', set); loadWeather();
+    unlock('wx');  // a city typed in by hand: Weather Wizard
   } catch(e) { $('wxNote').textContent = "Couldn't reach the city finder. Check the internet connection."; }
 };
 $('bLoc').onclick = () => { set.wx = 'live'; $('sWx').value = 'live'; store.set('settings', set); askLocation(true); };
