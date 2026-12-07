@@ -200,6 +200,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 #ach b{display:block;font-size:3.4cqh;line-height:1.1;font-weight:400}
 #ach span{display:block;font-size:2cqh;line-height:1.3;opacity:.92}
 @keyframes medal{to{transform:rotate(-8deg) scale(1.06);box-shadow:inset 0 0 0 .5cqh #fff8dc,0 0 4.5cqh rgba(255,225,120,1)}}
+#ach.naughty{border-color:#ffd43b;background:linear-gradient(135deg,#c92a2a,#7a1010 70%);box-shadow:0 0 3cqh rgba(255,80,80,.6),0 0 7cqh rgba(255,212,59,.3),0 .8cqh 0 rgba(0,0,0,.3)}
+#ach.naughty .medal{background:radial-gradient(circle at 35% 30%,#fff,#ffe3e3 55%,#ffa8a8);box-shadow:inset 0 0 0 .5cqh #fff,0 0 2.5cqh rgba(255,120,120,.9);animation:wobble .5s ease-in-out infinite alternate}
+@keyframes wobble{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 #regW.hint #bBook{animation:cogp .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){#ach{transition:none}#ach .medal{animation:none}}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
@@ -424,7 +427,7 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
   </div>
 
   <div id="setW" class="pillW"><span class="wire"></span><button id="bSettings" aria-label="Calibration (settings)" title="Calibration"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.6a8 8 0 0 1 2 .8l2.2-1.5 2.4 2.4-1.5 2.2a8 8 0 0 1 .8 2l2.6.5v3.4l-2.6.5a8 8 0 0 1-.8 2l1.5 2.2-2.4 2.4-2.2-1.5a8 8 0 0 1-2 .8l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-2-.8l-2.2 1.5-2.4-2.4 1.5-2.2a8 8 0 0 1-.8-2l-2.6-.5v-3.4l2.6-.5a8 8 0 0 1 .8-2L3.2 5.8l2.4-2.4 2.2 1.5a8 8 0 0 1 2-.8zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
-  <div id="ach" role="status" aria-live="polite" hidden><div class="medal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 46 Q20 14 44 8 Q38 20 46 32 L52 46 Z" fill="#d62828" stroke="#7a1010" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="10" rx="5" fill="#fff" stroke="#c9c9c9" stroke-width="2"/><circle cx="46" cy="8" r="6" fill="#fff" stroke="#c9c9c9" stroke-width="2"/></svg></div><div><small>Achievement unlocked</small><b>Elf &amp; Safety Approved</b><span>You were quiet enough for your first elf to sneak in! Check the Ledger</span></div></div>
+  <div id="ach" role="status" aria-live="polite" hidden><div class="medal" aria-hidden="true"></div><div><small>Achievement unlocked</small><b></b><span></span></div></div>
   <div class="panel" id="intro" role="dialog" aria-labelledby="iTitle" hidden><div class="iwire" aria-hidden="true"></div><div class="ibody">
     <h2 id="iTitle">Welcome to Elf Watch!</h2>
     <p class="lead">Santa's elves are hiding in your classroom, and they only come out when it's quiet.</p>
@@ -960,6 +963,7 @@ function showBanner(title, sub, tier, ms){
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('on'), ms);
 }
 function scare(){
+  if (occ.size && !localStorage.getItem('elfmeter.achNaughty')) { try { localStorage.setItem('elfmeter.achNaughty', '1'); } catch(e) {} setTimeout(() => achieve('naughty'), 1800); }  // first time elves are scared away
   scared = true; hideAll(true); runAway();
   $('meter').classList.remove('shake'); void $('meter').offsetWidth; $('meter').classList.add('shake');
   showBanner('Eek! Too loud!', set.mode === 'pause' ? 'The elves ran away. Get quiet and they will come back.' : 'The elves ran away. Get quiet to start a new streak.', 'loud', 3500);
@@ -1395,13 +1399,25 @@ const closeLore = () => { if ($('lore').hidden) return; $('lore').hidden = true;
 $('bLore').onclick = () => openLore();
 stage.addEventListener('pointerdown', ev => { if (!$('lore').hidden && !ev.target.closest('#lore, #bLore')) closeLore(); });
 let achT = 0;
-function achieve(){
-  const a = $('ach'); $('regW').classList.add('hint'); a.hidden = false; a.offsetWidth; a.classList.add('in');
-  const x = ac(); if (x) { const t = x.currentTime; [784, 988, 1175, 1568].forEach((f, i) => tone(x, t + i * .11, f, .5, .06, 'triangle')); jingle(x, t + .45); }
+const ACH = {
+  first: { title: 'Elf &amp; Safety Approved', sub: 'You were quiet enough for your first elf to sneak in! Check the Ledger', ledger: true,
+    icon: '<svg viewBox="0 0 64 64"><path d="M12 46 Q20 14 44 8 Q38 20 46 32 L52 46 Z" fill="#d62828" stroke="#7a1010" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="10" rx="5" fill="#fff" stroke="#c9c9c9" stroke-width="2"/><circle cx="46" cy="8" r="6" fill="#fff" stroke="#c9c9c9" stroke-width="2"/></svg>' },
+  naughty: { title: 'Straight Onto the Naughty List!', sub: 'Congratulations, you just broke the sound barrier. The Elves have officially resigned', cls: 'naughty',
+    icon: '<svg viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#fff8e7" stroke="#8a5a2b" stroke-width="2.5"/><rect x="10" y="4" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><rect x="10" y="52" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><g stroke="#b9a58a" stroke-width="2.5" stroke-linecap="round"><path d="M20 20h24M20 27h24M20 34h16"/></g><text x="32" y="49" text-anchor="middle" font-size="11" font-family="Patrick Hand,cursive" fill="#c92a2a" font-weight="700">NAUGHTY</text></svg>' }
+};
+let achKind = '';
+function achieve(kind = 'first'){
+  const A = ACH[kind], a = $('ach'); achKind = kind;
+  a.className = A.cls || ''; a.querySelector('.medal').innerHTML = A.icon; a.querySelector('b').innerHTML = A.title; a.querySelector('span').textContent = A.sub;
+  if (A.ledger) $('regW').classList.add('hint');
+  a.hidden = false; a.offsetWidth; a.classList.add('in');
+  const x = ac(); if (x) { const t = x.currentTime;
+    if (kind === 'naughty') [392, 370, 349, 294].forEach((f, i) => tone(x, t + i * .32, f, i === 3 ? .9 : .32, .07, 'sawtooth', i === 3 ? 262 : undefined));  // sad trombone
+    else { [784, 988, 1175, 1568].forEach((f, i) => tone(x, t + i * .11, f, .5, .06, 'triangle')); jingle(x, t + .45); } }
   clearTimeout(achT); achT = setTimeout(achGone, 10000);
 }
 const achGone = () => { const a = $('ach'); a.classList.remove('in'); setTimeout(() => { if (!a.classList.contains('in')) a.hidden = true; }, 800); };
-$('ach').onclick = () => { achGone(); openBook(); };
+$('ach').onclick = () => { achGone(); if (ACH[achKind].ledger) openBook(); };
 const openBook = () => { $('regW').classList.remove('hint'); if (!$('book').hidden) return closeBook(); renderBook(); $('book').hidden = false; sfx.open(); };
 stage.addEventListener('pointerdown', ev => {
   if ($('book').hidden || !$('zoom').hidden) return;
