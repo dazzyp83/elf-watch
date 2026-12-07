@@ -203,6 +203,9 @@ body.intro #stage{background:transparent}body.intro #stage>:not(#intro):not(#hel
 #ach.naughty{border-color:#ffd43b;background:linear-gradient(135deg,#c92a2a,#7a1010 70%);box-shadow:0 0 3cqh rgba(255,80,80,.6),0 0 7cqh rgba(255,212,59,.3),0 .8cqh 0 rgba(0,0,0,.3)}
 #ach.naughty .medal{background:radial-gradient(circle at 35% 30%,#fff,#ffe3e3 55%,#ffa8a8);box-shadow:inset 0 0 0 .5cqh #fff,0 0 2.5cqh rgba(255,120,120,.9);animation:wobble .5s ease-in-out infinite alternate}
 @keyframes wobble{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+#ach.ice{border-color:#c9f4ff;background:linear-gradient(135deg,#1c7ed6,#0b3d6e 70%);box-shadow:0 0 3cqh rgba(140,230,255,.8),0 0 8cqh rgba(76,201,240,.5),0 .8cqh 0 rgba(0,0,0,.3)}
+#ach.ice small{color:#c9f4ff}#ach.ice .medal{background:radial-gradient(circle at 35% 30%,#fff,#d0f4ff 55%,#74c0fc);box-shadow:inset 0 0 0 .5cqh #fff,0 0 3cqh rgba(160,235,255,1);animation:icespin 6s linear infinite}
+@keyframes icespin{to{transform:rotate(360deg)}}
 #regW.hint #bBook{animation:cogp .8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){#ach{transition:none}#ach .medal{animation:none}}
 #calBox{background:#f1f9f2;border:2px solid #2f9e44;border-radius:12px;padding:8px 12px 10px;margin:4px 0 8px}#calBox p{margin:0 0 8px;font-size:16px;line-height:1.35}
@@ -944,6 +947,8 @@ function arrive(){
     const e = pool[Math.floor(Math.random() * pool.length)];
     visited.push({ id: e.id, t: Date.now() }); store.set('visited', visited);
     if (visited.length === 1) setTimeout(achieve, 2800);  // first ever elf: achievement toast
+    if (e.tier === 'frost' && !localStorage.getItem('elfmeter.achIce') && visited.filter(v => ELVES[v.id].tier === 'frost').length === 1) {
+      try { localStorage.setItem('elfmeter.achIce', '1'); } catch(err) {} setTimeout(() => achieve('ice'), 3200); }  // first ice elf
     const head = e.tier === 'frost' ? '❄ A special elf has arrived!' : e.tier === 'secret' ? "★ One of Santa's own elves is here!" : 'A new elf has come to play!';
     showBanner(head, 'Check the Elf Ledger to see who it is.', e.tier, 5000);
     chime(e.tier); 
@@ -1402,6 +1407,8 @@ let achT = 0;
 const ACH = {
   first: { title: 'Elf &amp; Safety Approved', sub: 'You were quiet enough for your first elf to sneak in! Check the Ledger', ledger: true,
     icon: '<svg viewBox="0 0 64 64"><path d="M12 46 Q20 14 44 8 Q38 20 46 32 L52 46 Z" fill="#d62828" stroke="#7a1010" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="10" rx="5" fill="#fff" stroke="#c9c9c9" stroke-width="2"/><circle cx="46" cy="8" r="6" fill="#fff" stroke="#c9c9c9" stroke-width="2"/></svg>' },
+  ice: { title: 'Legendary Ice Drop', sub: "Five elves in a row! You're officially the chillest classroom in the school", cls: 'ice', ledger: true,
+    icon: '<svg viewBox="0 0 64 64"><g stroke="#1971c2" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/></g><circle cx="32" cy="32" r="5" fill="#fff" stroke="#1971c2" stroke-width="3"/></svg>' },
   naughty: { title: 'Straight Onto the Naughty List!', sub: 'Congratulations, you just broke the sound barrier. The Elves have officially resigned', cls: 'naughty',
     icon: '<svg viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="3" fill="#fff8e7" stroke="#8a5a2b" stroke-width="2.5"/><rect x="10" y="4" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><rect x="10" y="52" width="44" height="8" rx="4" fill="#e2c085" stroke="#8a5a2b" stroke-width="2"/><g stroke="#b9a58a" stroke-width="2.5" stroke-linecap="round"><path d="M20 20h24M20 27h24M20 34h16"/></g><text x="32" y="49" text-anchor="middle" font-size="11" font-family="Patrick Hand,cursive" fill="#c92a2a" font-weight="700">NAUGHTY</text></svg>' }
 };
@@ -1412,7 +1419,8 @@ function achieve(kind = 'first'){
   if (A.ledger) $('regW').classList.add('hint');
   a.hidden = false; a.offsetWidth; a.classList.add('in');
   const x = ac(); if (x) { const t = x.currentTime;
-    if (kind === 'naughty') [392, 370, 349, 294].forEach((f, i) => tone(x, t + i * .32, f, i === 3 ? .9 : .32, .07, 'sawtooth', i === 3 ? 262 : undefined));  // sad trombone
+    if (kind === 'ice') { icy(x, t); [1319, 1568, 1976, 2637].forEach((f, i) => tone(x, t + .2 + i * .1, f, .6, .05)); }
+    else if (kind === 'naughty') [392, 370, 349, 294].forEach((f, i) => tone(x, t + i * .32, f, i === 3 ? .9 : .32, .07, 'sawtooth', i === 3 ? 262 : undefined));  // sad trombone
     else { [784, 988, 1175, 1568].forEach((f, i) => tone(x, t + i * .11, f, .5, .06, 'triangle')); jingle(x, t + .45); } }
   clearTimeout(achT); achT = setTimeout(achGone, 10000);
 }
