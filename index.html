@@ -303,7 +303,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 #dbg .warn{background:#c92a2a}
 #dbgTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:60;font:700 12px system-ui,sans-serif;color:#000;background:#ffd43b;padding:2px 10px;border-radius:0 0 8px 8px;pointer-events:none}
 #conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
-#conga .ce{position:absolute;left:0;top:0;width:15cqh;height:24cqh;will-change:transform}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
+#conga{transition:opacity 1s}#conga.out{opacity:0}#conga .ce{position:absolute;left:0;top:0;width:17cqh;height:27.2cqh;will-change:transform;filter:drop-shadow(0 0 .9cqh rgba(255,255,255,.55))}#conga .ce[hidden]{display:none}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
 #jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
 #ticket{width:min(96cqh,92%);padding:4cqh 6cqh;color:#5c3d00;background:linear-gradient(120deg,#f9d976,#f2b705 35%,#fff3bf 50%,#e0a800 65%,#f9d976);background-size:250% 250%;animation:zin .6s cubic-bezier(.3,1.5,.5,1),holo 3s linear infinite alternate;border-radius:2cqh;box-shadow:0 0 8cqh rgba(255,215,100,.95),0 1.2cqh 0 rgba(0,0,0,.3);-webkit-mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
 #ticket .tin{border:.4cqh dashed rgba(92,61,0,.5);border-radius:1.4cqh;padding:2.4cqh 3cqh}
@@ -1734,11 +1734,11 @@ function danceInit(){
   if (d.pending) reward('dance'); else if (d.ready) danceBtn(false);
   danceCheck();
 }
-const danceElves = n => {
+const danceElves = (n, least = 5) => {
   const on = [...new Set([...occ.values()].map(o => o.id))], rest = visited.map(v => v.id).filter(id => !on.includes(id));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const ids = [...on, ...rest].filter((v, i, a) => a.indexOf(v) === i).slice(0, n);
-  while (ids.length < Math.min(n, 5)) { const e = ELVES[Math.floor(Math.random() * ELVES.length)]; if (e.tier === 'common' && !ids.includes(e.id)) ids.push(e.id); }  // too few collected (e.g. in debug): borrow some
+  while (ids.length < Math.min(n, least)) { const e = ELVES[Math.floor(Math.random() * ELVES.length)]; if (e.tier === 'common' && !ids.includes(e.id)) ids.push(e.id); }  // too few collected (e.g. in debug): borrow some
   return ids.map(id => ELVES[id]);
 };
 function danceBtn(pop){
@@ -1811,27 +1811,44 @@ function discoOn(on){
 function startDance(){
   const d = dState(); d.ready = false; dSave(d);
   $('bDance').hidden = true; document.body.classList.remove('hasDance');
-  const C = $('conga'), team = danceElves(10); if (!team.length) return;
-  dancing = true; C.innerHTML = team.map(e => `<div class="ce">${elfSVG(e)}</div>`).join(''); C.hidden = false;
+  const C = $('conga'), team = danceElves(ELVES.length, 12); if (!team.length) return;
+  dancing = true; C.classList.remove('out');
   if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);  // the music must not count as noise
   discoOn(true);
   showBanner('💃 Elf conga!', 'Everybody join in the dance!', 'secret', 3500);
   const SECS = 20, bt = 60 / 128, a = ac(); if (a) congaTune(a, a.currentTime + .05, SECS);
-  const els = [...C.children], W = $('stage').clientWidth, H = $('stage').clientHeight, ew = els[0].offsetWidth, gap = ew * .72;
-  const len = W + ew * 2 + gap * els.length, lap = SECS / 2, t0 = performance.now();
-  confetti({ x: .1, y: .7, s: .1, d: 'up' }, 'common');
-  setTimeout(() => { C.hidden = true; C.innerHTML = ''; dancing = false; discoOn(false); confetti({ x: .5, y: .6, s: .14, d: 'up' }, 'secret');
+  // a never-ending conga that snakes across the room: in from the left along the front, a U-turn at the right, back along the middle and off the left
+  const W = $('stage').clientWidth, H = $('stage').clientHeight;
+  C.innerHTML = '<div class="ce"></div>'; C.hidden = false;
+  const ew = C.firstChild.offsetWidth, eh = C.firstChild.offsetHeight, gap = ew * .74;
+  const y1 = H * .97 - eh, y2 = H * .66 - eh, r = (y1 - y2) / 2, xt = W - ew * 1.05 - r * .9;
+  const segA = xt + ew, turn = Math.PI * r, segB = xt + ew * 1.2, L = segA + turn + segB;
+  const at = s => {  // position along the snake: [x, y, facing]
+    if (s < segA) return [s - ew, y1, 1];
+    s -= segA; if (s < turn) { const th = s / r; return [xt + Math.sin(th) * r * .9, y1 - r + Math.cos(th) * r, th < Math.PI / 2 ? 1 : -1]; }
+    s -= turn; return [xt - s, y2, -1];
+  };
+  const N = Math.ceil(L / gap) + 1, cyc = N * gap;
+  C.innerHTML = Array.from({ length: N }, () => '<div class="ce" hidden></div>').join('');
+  const els = [...C.children], lapOf = new Array(N).fill(-1), speed = L / 9, t0 = performance.now();
+  confetti({ x: .08, y: .8, s: .1, d: 'up' }, 'common');
+  setTimeout(() => { dancing = false; discoOn(false); C.classList.add('out'); setTimeout(() => { if (!dancing) { C.hidden = true; C.innerHTML = ''; } }, 1100);
+    confetti({ x: .5, y: .6, s: .14, d: 'up' }, 'secret');
     danceHold = performance.now() + 6000;  // let the music and the cheering die down before listening again
     setTimeout(() => { level = 0; loudFor = 0; quietFor = 0; if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = true); }, 6000);
   }, SECS * 1000);
   function step(){
-    const T = (performance.now() - t0) / 1000;
     if (!dancing) return;
-    const back = T >= lap, f = (back ? T - lap : T) / lap, beat = T / bt, y0 = back ? H * .5 : H * .66;
-    els.forEach((el, i) => {
-      const lead = f * len - ew, x = lead - i * gap, px = back ? W - x - ew : x;
-      const hop = Math.abs(Math.sin(Math.PI * beat)) * H * .03, kick = (Math.floor(beat) % 4 === 3) ? (i % 2 ? -14 : 14) : (Math.floor(beat) % 2 ? -6 : 6);
-      el.style.transform = `translate(${px.toFixed(1)}px,${(y0 - hop).toFixed(1)}px) scaleX(${back ? -1 : 1}) rotate(${kick}deg)`;
+    const T = (performance.now() - t0) / 1000, beat = T / bt, head = T * speed;
+    els.forEach((el, j) => {
+      const u = head - j * gap; if (u < 0) { el.hidden = true; return; }
+      const lap = Math.floor(u / cyc), sPos = u - lap * cyc;
+      if (lap !== lapOf[j]) { lapOf[j] = lap; el.innerHTML = elfSVG(team[(lap * N + j) % team.length]); }  // each pass brings the next elf of the class
+      if (sPos > L) { el.hidden = true; return; }
+      el.hidden = false;
+      const [x, y, face] = at(sPos), hop = Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * .03;
+      const kick = (Math.floor(beat) % 4 === 3) ? (j % 2 ? -14 : 14) : (Math.floor(beat) % 2 ? -6 : 6);
+      el.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px) scaleX(${face}) rotate(${kick}deg)`;
     });
     requestAnimationFrame(step);
   }
