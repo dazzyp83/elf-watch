@@ -303,7 +303,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 #dbg .warn{background:#c92a2a}#dbg small.ver{font-weight:400;color:#ced4da;margin-left:4px}#dbg p.ver{margin:2px 0 0;color:#ffd43b;opacity:1}
 #dbgTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:60;font:700 12px system-ui,sans-serif;color:#000;background:#ffd43b;padding:2px 10px;border-radius:0 0 8px 8px;pointer-events:none}
 #conga{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}#conga[hidden]{display:none}
-#conga{transition:opacity 1s}#conga.out{opacity:0}#conga .ce{position:absolute;left:0;top:0;width:17cqh;height:27.2cqh;will-change:transform;filter:drop-shadow(0 0 .9cqh rgba(255,255,255,.55))}#conga .ce[hidden]{display:none}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
+#conga{transition:opacity 1s}#conga.out{opacity:0}#conga .ce{position:absolute;left:0;top:0;transform-origin:50% 100%;width:17cqh;height:27.2cqh;will-change:transform;filter:drop-shadow(0 0 .9cqh rgba(255,255,255,.55))}#conga .ce[hidden]{display:none}#conga .ce svg{width:100%;height:100%;display:block;overflow:visible}
 #jReveal{background:#2f9e44;color:#fff}#jClose{background:#c92a2a;color:#fff}
 #ticket{width:min(96cqh,92%);padding:4cqh 6cqh;color:#5c3d00;background:linear-gradient(120deg,#f9d976,#f2b705 35%,#fff3bf 50%,#e0a800 65%,#f9d976);background-size:250% 250%;animation:zin .6s cubic-bezier(.3,1.5,.5,1),holo 3s linear infinite alternate;border-radius:2cqh;box-shadow:0 0 8cqh rgba(255,215,100,.95),0 1.2cqh 0 rgba(0,0,0,.3);-webkit-mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 2.6cqh at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 2.6cqh at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
 #ticket .tin{border:.4cqh dashed rgba(92,61,0,.5);border-radius:1.4cqh;padding:2.4cqh 3cqh}
@@ -620,7 +620,7 @@ body.hasDance #ach{bottom:calc(6% + 12cqh)}
 <script>
 {
 // debug mode (?debug in the address): everything is saved under separate keys, so a class's real elves, achievements and settings are never touched
-const APP_VERSION = '1.41', APP_BUILT = '7 Dec 2026';  // stamped by the build: 1.<pull request number>
+const APP_VERSION = '1.42', APP_BUILT = '7 Dec 2026';  // stamped by the build: 1.<pull request number>
 const DEBUG = /[?&]debug(=|&|$)/.test(location.search);
 const localStorage = !DEBUG ? window.localStorage : {
   getItem: k => window.localStorage.getItem('elfdebug:' + k),
@@ -1875,7 +1875,8 @@ function startDance(){
       const b8 = beat % 8, pow = !end && b8 >= 3 && b8 < 3.7;  // everyone kicks on the POW
       const [x, y, face] = at(sPos), hop = end ? Math.abs(Math.sin(Math.PI * (T - FIN) * 2.6)) * H * .09 : Math.abs(Math.sin(Math.PI * (beat + j * .5))) * H * (pow ? .055 : .025);
       const kick = end ? 0 : pow ? 24 : (Math.floor(beat) % 2 ? -6 : 6);
-      el.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px) scaleX(${face}) rotate(${kick}deg)`;
+      const k = (b8 - 3) / .7, grow = pow ? 1 + .32 * (k < .2 ? k / .2 : (1 - k) / .8) : 1;  // a quick swell on the POW, then back down
+      el.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px) scale(${(face * grow).toFixed(3)},${grow.toFixed(3)}) rotate(${kick}deg)`;
     });
     requestAnimationFrame(step);
   }
